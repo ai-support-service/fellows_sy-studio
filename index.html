@@ -162,6 +162,11 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
 .beat{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--ocean);border-radius:6px;padding:1px 6px;margin-right:4px}
 .need{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px}
 .need.done{border-color:var(--green);background:#eef7ef}
+.angle{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px}
+.angle.best{border:2px solid var(--mg)}
+.angle .hd{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.angle .hk{font-size:17px;font-weight:800;margin-top:6px;color:var(--deep)}
+.angle .tg{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0;background:var(--seafoam);color:var(--deep)}
 .need .hd{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
 .links a{color:var(--ocean);font-weight:600}
 .plat{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:10px}
@@ -223,8 +228,11 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
   </div>
   <div class="card muse" id="claudeCard" hidden>
     <h2>② Claudeに台本を頼む</h2>
-    <div class="t">ボタン1つで、Claudeが素材メモと画像を見て台本とキャプションを書き、そのまま編集まで進みます。</div>
-    <button class="primary" id="btnClAuto">🤖 Claudeに台本を書かせる</button>
+    <div class="t">まず切り口を3案出し、選んだ1つでClaudeが台本とキャプションを書きます。そのまま編集まで進みます。</div>
+    <button class="primary" id="btnAngle">🎯 切り口を3案出す</button>
+    <div class="small" id="angleMsg" style="margin:6px 2px 0"></div>
+    <div id="angleBox"></div>
+    <button class="full" id="btnClAuto" style="margin-top:10px">切り口なしで台本を書かせる</button>
     <div class="small" id="clAutoInfo" style="margin:6px 2px 0"></div>
     <details class="sec" id="secClManual" style="margin-top:10px"><summary>手動で頼む（Claudeアプリにコピーして貼る）</summary>
     <button id="btnClPrep">依頼文と画像を作る</button>
@@ -398,6 +406,11 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <div id="ngList"><div class="small">編集中の動画がありません</div></div>
     <div class="row"><button id="btnNg">もう一度チェック</button></div>
   </div>
+  <div class="card" id="algoCard">
+    <h2>Instagramの点検</h2>
+    <div class="small">おすすめに出る仕組み（視聴時間・いいね・送信）に合っているかを10項目で見ます。</div>
+    <div id="algoList"><div class="small">編集中の動画がありません</div></div>
+  </div>
   <div class="card" id="capCard">
     <h2>投稿用の文（媒体ごと）</h2>
     <div class="diag" id="expDiag" hidden></div>
@@ -492,7 +505,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <div class="card">
       <h2>Claude（台本）</h2>
       <label class="fld">モデル</label>
-      <select id="sClModel"><option value="claude-opus-5-5">Opus 5.5（標準・1本約25円）</option><option value="claude-sonnet-5-5">Sonnet 5.5（1本約12円）</option></select>
+      <select id="sClModel"><option value="claude-opus-5-5">Opus 5.5（標準・台本 約25円／切り口 約12円）</option><option value="claude-sonnet-5-5">Sonnet 5.5（台本 約12円／切り口 約6円）</option></select>
       <div class="row"><button id="btnClUsage">今月の利用を確認</button></div>
       <div class="t" id="sClUsage"></div>
       <div class="small">台本の指示は、台帳シートの「台本プロンプト」タブのA1です。ここを直すと、次の台本から2人とも反映されます。</div>
@@ -576,7 +589,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-11-15b";
+const BUILD = "2026-12-01a";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -3124,7 +3137,7 @@ $("#sYomi").onchange = e => { settings.yomi = e.target.value; saveSettings(); };
 $("#sClModel").onchange = e => { settings.claudeModel = e.target.value; saveSettings(); renderClaudeCard(); };
 $("#btnClUsage").onclick = async () => {
   const box = $("#sClUsage"); box.textContent = "確認中…";
-  try { const j = await gas("claudeUsage", {}); box.textContent = (j.hasKey ? "" : "※GASにANTHROPIC_API_KEYが未設定です。") + j.month + "：" + j.count + "本・約" + j.yen + "円（上限" + j.limit + "本）"; }
+  try { const j = await gas("claudeUsage", {}); box.textContent = (j.hasKey ? "" : "※GASにANTHROPIC_API_KEYが未設定です。") + j.month + "：" + j.count + "回・約" + j.yen + "円（上限" + j.limit + "回。切り口と台本で1本2回）"; }
   catch (e) { box.textContent = /不明な処理/.test(e.message) ? "GASが古いままです。新しいGASを貼ってデプロイしてください" : e.message; }
 };
 $("#btnVoiceTest").onclick = async () => {
@@ -3320,6 +3333,8 @@ function parseSceneLine(L){
 }
 function purposeKey(x){ x = String(x || ""); if (/宣伝|PR|プロモ|案件/i.test(x)) return "promo"; if (/フォロー/.test(x)) return "follow"; if (/保存/.test(x)) return "save"; return ""; }
 const tagsOf = x => (String(x || "").match(/[#＃][^\s#＃、,，]+/g) || []).map(t => "#" + t.slice(1));
+/* 全体が「」で囲まれているときだけ外す（「肝パンや」の声 のような途中の括弧は残す） */
+function unq(v){ v = String(v == null ? "" : v).trim(); return /^[「『][^「」『』]*[」』]$/.test(v) ? v.slice(1, -1) : v; }
 function parseScript(text){
   const lines = String(text).replace(/\r/g, "").split("\n");
   const sc = { title:"", purpose:"", audio:"", hooks:[], scenes:[], question:"", caption:"", hashtags:[], ttCaption:"", ttHashtags:[], ytTitle:"", diag:"", style:"", target:0, type:"" };
@@ -3337,15 +3352,15 @@ function parseScript(text){
     if (head(/^(?:YouTube|YT|ユーチューブ)\s*(?:ショート)?\s*(?:の)?\s*タイトル[^:：]*[:：]\s*(.*)$/i, mm => { sc.ytTitle = mm[1].trim(); cont = null; })) return;
     if ((m = L.match(/^タイトル\s*[:：]\s*(.*)$/))) { sc.title = m[1].trim(); cont = null; return; }
     if ((m = L.match(/^目的\s*[:：]\s*(.*)$/))) { sc.purpose = purposeKey(m[1]); cont = null; return; }
-    if (/^仕上げ\s*[:：]/.test(L)) { cont = null; return; }   // 台帳用の記録行は読み飛ばす
+    if (/^仕上げ\s*[:：]/.test(L) || /^切り口\s*[0-9０-９]?\s*[:：｜]/.test(L)) { cont = null; return; }   // 台帳用の記録行は読み飛ばす
     if ((m = L.match(/^型\s*[:：]\s*(.*)$/))) { sc.type = m[1].trim(); cont = null; return; }
     if ((m = L.match(/^音源[^:：]*[:：]\s*(.*)$/))) { sc.audio = m[1].trim(); cont = null; return; }
     if (/^(尺|スタイル)\s*[:：]/.test(L)) {
       for (const part of L.split("｜")) { const a = part.match(/尺\s*[:：]\s*(\d+)/); if (a) sc.target = +a[1]; const b = part.match(/スタイル\s*[:：]\s*(.+)$/); if (b) sc.style = styleKeyOf(b[1]); }
       cont = null; return;
     }
-    if ((m = L.match(/^フック[^:：]*[:：]\s*(.*)$/))) { sc.hooks = m[1].split(/[／/｜]/).map(x => x.trim().replace(/^[ABCＡＢＣ][.．:：）)]\s*/, "").replace(/^[「『]|[」』]$/g, "")).filter(Boolean); cont = null; return; }
-    if (/^ラスト/.test(L)) { const q2 = L.match(/問いかけ\s*[:：]\s*(.+)$/); if (q2) sc.question = q2[1].trim().replace(/^[「『]|[」』]$/g, ""); else errors.push({ line:n + 1, text:raw }); cont = null; return; }
+    if ((m = L.match(/^フック[^:：]*[:：]\s*(.*)$/))) { sc.hooks = m[1].split(/[／/｜]/).map(x => unq(x.trim().replace(/^[ABCＡＢＣ][.．:：）)]\s*/, ""))).filter(Boolean); cont = null; return; }
+    if (/^ラスト/.test(L)) { const q2 = L.match(/問いかけ\s*[:：]\s*(.+)$/); if (q2) sc.question = unq(q2[1]); else errors.push({ line:n + 1, text:raw }); cont = null; return; }
     if ((m = L.match(/^(?:TikTok|ティックトック|TT)\s*キャプション[^:：]*[:：]\s*(.*)$/i))) { sc.ttCaption = m[1]; cont = KEY.tt; return; }
     if ((m = L.match(/^(?:TikTok|ティックトック|TT)\s*(?:の)?\s*(?:ハッシュ)?タグ[^:：]*[:：]\s*(.*)$/i))) { sc.ttHashtags = tagsOf(m[1]); cont = null; return; }
     if ((m = L.match(/^(?:IG|Instagram|インスタ(?:グラム)?)?\s*(?:の)?\s*キャプション[^:：]*[:：]\s*(.*)$/i))) { sc.caption = m[1]; cont = KEY.caption; return; }
@@ -3428,6 +3443,7 @@ function scriptText(p, label){
   if (p.type) lines.push("型：" + p.type);
   lines.push("目的：" + (PURPOSES[(p.meta && p.meta.purpose) || ""] || PURPOSES[state.make && state.make.purpose] || "保存狙い"));
   lines.push("尺：" + Math.round(totalOf(p)) + "｜スタイル：" + (p.style || "fellows"));
+  if (p.angle && p.angle.type) lines.push("切り口：型 " + p.angle.type + "／狙い " + p.angle.aim + "／フック " + p.angle.hook);   // 振り返り用（どの切り口が伸びたか）
   lines.push("音源（方向・BPM目安）：" + (p.audioNote || ""));
   { // 振り返り用：声・締め・道具テロップ・文字（台帳でMuseが見分ける）
     const F = p.finish || {}, ai = {}, L = look(); let rec = 0, none = 0;
@@ -3791,7 +3807,7 @@ async function createReels(){
     }
     return true;
   });
-  if (ok) { state.clPkg = null; renderMatCard(); renderClaudeCard(); $("#claudeCard").scrollIntoView({ behavior:"smooth", block:"start" }); toast("素材メモができました。②でClaudeに台本を頼んでください", 3500); }
+  if (ok) { state.clPkg = null; state.angles = null; if ($("#angleMsg")) $("#angleMsg").textContent = ""; renderMatCard(); renderClaudeCard(); $("#claudeCard").scrollIntoView({ behavior:"smooth", block:"start" }); toast("素材メモができました。②でClaudeに台本を頼んでください", 3500); }
 }
 $("#btnMake").onclick = createReels;
 function renderMatCard(){
@@ -3921,7 +3937,8 @@ function renderClaudeCard(){
   const card = $("#claudeCard"); card.hidden = !state.sources.length || !(state.materials.length || state.sources.some(s => s.ai || isImg(s)));
   const pk = state.clPkg; $("#clPkg").hidden = !pk;
   const lbl = CL_MODELS[settings.claudeModel || "claude-opus-5-5"] || "Opus 5.5";
-  $("#btnClAuto").textContent = "🤖 Claudeに台本を書かせる（" + lbl + "・1本" + (/sonnet/.test(settings.claudeModel || "") ? "約12" : "約25") + "円）";
+  $("#btnClAuto").textContent = "切り口なしで台本を書かせる（" + lbl + "・" + (/sonnet/.test(settings.claudeModel || "") ? "約12" : "約25") + "円）";
+  renderAngles();
   const box = $("#clThumbs"); box.innerHTML = "";
   if (!pk) return;
   $("#clPkgInfo").textContent = "画像 " + pk.files.length + "枚・依頼文 " + pk.text.length + "文字";
@@ -3934,30 +3951,242 @@ async function saveOneImage(f, url){
   catch (e) { if (e && e.name === "AbortError") return; log("画像の共有エラー: " + e.message); }
   const a = h("a", { href:url, download:f.name }); document.body.append(a); a.click(); a.remove();
 }
+/* ---------- 切り口3案・Instagramの点検（2026-12） ---------- */
+const ALGO_DEFAULT = `【確定ルール（Instagram公式・責任者の発言で確認できるもの）】
+1. おすすめに出る順番は主に「視聴時間・いいね・送信（DMで誰かに送る）」で決まる。フォロワー外に広がるかは、見た人のうち何人が送ったかが特に効く
+2. 新しい投稿は、まずフォロワー外の少人数に試し出しされ、反応が良ければ広がる。最初の数秒で離脱されると広がらない
+3. ハッシュタグは1投稿5個まで。付けてもリーチは伸びない。内容は、キャプション・画面の文字・音声の言葉から読み取られる
+4. 他人の動画の転載や、他アプリの透かしが入った動画は、おすすめに出ない。自分で撮った素材だけを使う
+5. トライアルリール（フォロワー外だけに試す機能）で、冒頭の違う版を試せる
+【台本への反映（必ず守る）】
+a. 1シーン目は3秒以内にし、その中で結果か変化を見せる（状況の説明から入らない）。1シーン目のナレかテロップに、魚種か釣り方の言葉を入れる
+b. 「釣り仲間に送りたくなる一言」を1か所入れる（例：「タコ釣る友だちに送ったって」）。狙いが送信のときはラストの問いかけの直前のナレに、それ以外はIGキャプションの中に入れる。売り込みにしない
+c. IGキャプションの1文目（宣伝の回は #PR の次の文）に、魚種と釣り方の言葉を入れる
+d. 1シーンは長くても5秒。同じ絵を続けない
+e. 最後は余韻を残さず終える（繰り返し見られる）
+【今週の変更（参考。出典が公式のものだけ）】
+（なし）`;
+/* GASに「アルゴリズム」タブができたらそちらを使う。無い間はアプリ内蔵のルール */
+function algoText(){ const a = state.algo; return (a && String(a.text || "").trim()) || ALGO_DEFAULT; }
+async function loadAlgo(){
+  if (!gasReady()) return;
+  try { const j = await gas("getAlgo"); if (j.algo && String(j.algo.text || "").trim()) { state.algo = { text:String(j.algo.text), date:String(j.algo.date || "") }; lsSet("frs_algo", state.algo); log("アルゴリズム: " + state.algo.date); } }
+  catch (_) { /* GASが未対応の間は内蔵のルールを使う */ }
+}
+function angleText(){
+  const promo = state.make.purpose === "promo" || !!productName();
+  return `【Fellows Reel Studioからの切り口の相談】
+fellows_s16のショート動画（Instagramリール・TikTok・YouTubeショート）を1本作ります。台本を書く前に、この素材でいちばん伸びる「切り口」を3つ提案してください。
+台本は書かないでください。返すのは最後の「返す形式」の4行だけです。前置き・解説・表・コードブロックは不要です。
+
+# アカウント
+fellows_s16。「平日はサラリーマン、週末は瀬戸内の海人」。関西弁の等身大のリアル。視聴者は35〜64歳の釣り経験者（関西中心）。
+伸びる型は「締め・持ち帰り・下処理」（釣った後の話）。フォローにつながるのは人が見える実釣報告。
+
+# 週次方針（Museが毎週更新）${policyDate() ? "　" + policyDate() + "更新" : ""}
+${policyText().trim() || "（未設定）"}
+
+# 今週のトレンド
+${trendText()}
+
+# 今回の条件
+${condText()}
+
+# 素材メモ（AIが動画を見て書いたもの。時刻は素材の先頭からの秒数）
+${materialsText()}
+
+# Instagramのアルゴリズム
+${algoText()}
+
+# これまでの実績（台帳の数字。まだ少ないときは空）
+（記録なし。上の「伸びる型」を目安にする）
+
+# 切り口の作り方
+1. 3案は、型か狙いを互いに変える（「型と狙い」が同じ組み合わせの案を2つ作らない）
+2. 型は 結果先出し／ノウハウ／等身大／締め・下処理 のどれか。狙いは 保存／送信／フォロー のどれか
+   保存＝次の釣行で見返したくなる手順・数字。送信＝釣り仲間に「これ見て」と送りたくなる驚き・あるある・間違えやすい点。フォロー＝人が見える実釣の流れ（失敗→工夫→結果）
+3. 素材メモにある場面だけで作れる案にする。使う場面は素材番号と秒数で書く。締め・処理の映像がない素材で「締め・下処理」は出さない。釣れていない素材で釣果を作らない
+4. 尺は、締め・下処理の案は15〜20秒、それ以外は30秒まで。条件の「素材」で写真が動画より多いときは、型に関係なく3案とも20秒以下にする（写真はほぼ止まって見えるため）
+5. フックは全角12文字以内（記号や句読点も1文字に数える。書いたあと数え直し、超えていたら縮める）。最強・最高・一切・強烈などの誇張と、冒頭の挨拶は使わない
+6. 理由には、「トレンド」「週次方針」「アルゴリズム」「素材」のどれを根拠にしたかを書く。トレンドやメモにない事実を作らない。地名は素材メモかテーマにあるものだけ
+7. ${promo ? "今回は宣伝の回。3案とも、商品を「答えの道具」として1回見せる前提で作る（商品の特徴を並べる案にしない）" : "今回は宣伝の回ではない。商品名は出さない"}
+8. 条件の目的にいちばん合う案を切り口1に置く。「おすすめ」は、伸びる見込みがいちばん高い案の番号
+
+# 返す形式（この形のまま4行。アプリが読み取ります）
+切り口1｜型：〜｜狙い：保存／送信／フォロー のどれか｜尺：〜秒｜フック：〜｜見せ方：〜（全角40文字以内）｜使う場面：素材1 0:08.0-0:28.0／素材2 0:00.0-0:06.0｜理由：〜（全角50文字以内）
+切り口2｜型：〜｜狙い：〜｜尺：〜秒｜フック：〜｜見せ方：〜｜使う場面：〜｜理由：〜
+切り口3｜型：〜｜狙い：〜｜尺：〜秒｜フック：〜｜見せ方：〜｜使う場面：〜｜理由：〜
+おすすめ：番号｜理由（全角30文字以内）`;
+}
+const ANGLE_TYPES = ["結果先出し", "ノウハウ", "等身大", "締め・下処理"], ANGLE_AIMS = ["保存", "送信", "フォロー"];
+function parseAngles(text){
+  const out = { angles:[], pick:0, pickWhy:"", errors:[] };
+  const num = x => "１２３".indexOf(x) >= 0 ? "１２３".indexOf(x) + 1 : +x;
+  String(text || "").replace(/\r/g, "").split("\n").forEach(raw => {
+    const L = raw.trim().replace(/^[-*・>\s]+/, "").replace(/\*\*/g, ""); if (!L || /^```/.test(L)) return;
+    let m;
+    if ((m = L.match(/^おすすめ\s*[:：]\s*(?:切り口)?\s*([1-3１-３])\s*(?:[｜|]\s*(.*))?$/))) { out.pick = num(m[1]); out.pickWhy = (m[2] || "").trim(); return; }
+    if ((m = L.match(/^切り口\s*([1-3１-３])\s*[｜|]\s*(.*)$/))) {
+      const a = { n:num(m[1]), type:"", aim:"", dur:0, hook:"", show:"", use:"", why:"" };
+      m[2].split(/[｜|]/).forEach(part => {
+        const k = part.match(/^\s*([^:：]{1,6})\s*[:：]\s*(.*)$/); if (!k) return;
+        const v = unq(k[2]);
+        if (/^型/.test(k[1])) a.type = ANGLE_TYPES.find(t => v.replace(/[\s・]/g, "").includes(t.replace("・", ""))) || v;
+        else if (/^狙い/.test(k[1])) a.aim = ANGLE_AIMS.find(t => v.includes(t)) || v;
+        else if (/^尺/.test(k[1])) a.dur = parseInt(v, 10) || 0;
+        else if (/^フック/.test(k[1])) a.hook = v;
+        else if (/^見せ方/.test(k[1])) a.show = v;
+        else if (/^使う場面/.test(k[1])) a.use = v;
+        else if (/^理由/.test(k[1])) a.why = v;
+      });
+      if (a.type && a.hook && !out.angles.some(x => x.n === a.n)) out.angles.push(a); else out.errors.push(raw);
+      return;
+    }
+    if (/[｜|]/.test(L)) out.errors.push(raw);
+  });
+  out.angles.sort((x, y) => x.n - y.n);
+  if (!out.angles.some(a => a.n === out.pick)) out.pick = out.angles.length ? out.angles[0].n : 0;
+  return out;
+}
+function angleLine(a){ return "型：" + a.type + "｜狙い：" + a.aim + "｜尺：" + a.dur + "秒｜フック：" + a.hook + "｜見せ方：" + a.show + "｜使う場面：" + a.use; }
+/* 切り口つきの台本依頼文：今の依頼文に「採用する切り口」と「アルゴリズム」を足す */
+function claudeText2(nImgs, a){
+  const promo = state.make.purpose === "promo" || !!productName();
+  const block = `# 採用する切り口（この切り口で書く）
+${angleLine(a)}
+・型と尺と使う場面はこの切り口に合わせる（「台本の作り方」1の型選びはしない）。フックのA案は、この切り口のフックをそのまま使う（12文字を超えているときだけ、意味を変えずに12文字以内に縮める）
+・「目的：」は、${promo ? "宣伝" : (a.aim === "フォロー" ? "フォロー狙い" : "保存狙い")} と書く
+・切り口の行そのものは台本に書かない
+・フック3案は、記号や句読点も1文字に数えて全角12文字以内。ナレは各シーン「秒数×6文字」以内（書いたあと数え直す）
+・「メモ：」の中に、入れたコツの数を「コツ4個」の形で書く
+
+# Instagramのアルゴリズム（「台本への反映」は必ず守る）
+${algoText()}
+
+`;
+  const t = claudeText(nImgs), key = "# 台本の作り方";
+  return t.includes(key) ? t.replace(key, () => block + key) : t + "\n\n" + block;
+}
+/* Instagramの点検：編集中の動画を、確定ルールの10項目で見る */
+const ALGO_WORDS = ["マダコ", "タコ", "タチウオ", "太刀魚", "サワラ", "サゴシ", "ブリ", "メジロ", "ハマチ", "ツバス", "青物", "カンパチ", "マダイ", "真鯛", "鯛", "タイラバ", "メバル", "ガシラ", "カサゴ", "カワハギ", "肝パン", "アオリイカ", "ケンサキ", "イカ", "トラフグ", "フグ", "ヒラメ", "アジ", "サーモン", "サンバソウ", "シーバス",
+  "ジギング", "ブレード", "テンヤ", "ティップラン", "イカメタル", "エギング", "ショアジギ", "サビキ", "胴突き", "落とし込み", "アジング", "船釣り", "釣り堀", "締め", "血抜き", "神経締め", "下処理", "さばき", "捌き", "持ち帰り", "保冷", "ジグ", "仕掛け", "ボウズ"];
+function algoKws(p){
+  const src = [(p.meta && p.meta.theme) || "", p.name || "", (p.yt && p.yt.title) || "", (p.hashtags || []).join(" ")].join(" ");
+  const hit = ALGO_WORDS.filter(w => src.includes(w));
+  return hit.length ? hit : ALGO_WORDS;
+}
+function algoCheck(p){
+  const S = starts(p), F = p.finish || {}, kws = algoKws(p);
+  const scenes = p.clips.map((c, i) => { const d = cdur(c); return { dur:d, narration:String((c.narr && c.narr.text) || ""), telop:p.telops.filter(t => t.start >= S[i] - 0.01 && t.start < S[i] + d).map(t => t.text).join(" ") }; });
+  const hooks = F.hookOn ? (F.hooks || []).filter(Boolean) : [];
+  const has = (s, list) => list.some(k => String(s || "").includes(k));
+  const sc0 = scenes[0] || {}, durs = scenes.map(x => x.dur), tot = durs.reduce((a, c) => a + c, 0);
+  const cap = String(p.caption || ""), ttCap = String((p.tt && p.tt.caption) || "");
+  const capLines = cap.split("\n").map(x => x.trim()).filter(Boolean);
+  const cap1 = (/^[#＃]PR$/.test(capLines[0] || "") ? capLines.slice(1).join("") : capLines.join("").replace(/^[#＃]PR\s*/, "")).split(/[。！!？?]/)[0];
+  const narrAll = scenes.map(x => x.narration).join(""), SEND = /送っ|送ろ|送りた|教えたって|教えてあげ|見せたって|シェア/;
+  const NUM = /[0-9０-９]+(?:\.[0-9]+)?\s*(?:g|ｇ|号|m|ｍ|cm|センチ|メーター|メートル|秒|分|回転|回|本|杯|匹|枚|度|℃|時間|mm|kg|倍|か所|ヶ所|箇所|対|割)/g;
+  const nums = (scenes.map(x => x.narration + " " + x.telop).join(" ").match(NUM) || []).length;
+  const isShime = /締め/.test(p.type || ""), follow = ((p.meta && p.meta.purpose) || "") === "follow", q2 = String(F.question || "");
+  const tags = (p.hashtags || []).length;
+  const R = [
+    ["冒頭3秒以内に結果か変化", (durs[0] || 9) <= 3.05 && hooks.length > 0, "1シーン目を3秒以内にして、フックを入れる", { type:"clip", i:0 }],
+    ["冒頭に魚種・釣り方の言葉", has((sc0.narration || "") + (sc0.telop || "") + (hooks[F.hookSel || 0] || hooks[0] || ""), kws), "1シーン目のナレかテロップかフックに、魚種か釣り方を入れる", { type:"clip", i:0 }],
+    ["尺（締め・下処理は20秒、ほかは30秒まで）", tot <= (isShime ? 20.5 : 30.5), "今は" + f1(tot) + "秒。シーンを削る", { type:"clip", i:0 }],
+    ["1シーン5秒以内", Math.max.apply(null, durs.concat([0])) <= 5.05, "5秒を超えるシーンを短くするか、2つに分ける", { type:"clip", i:Math.max(0, durs.findIndex(d => d > 5.05)) }],
+    ["送りたくなる一言", SEND.test(narrAll) || SEND.test(cap), "ナレかIGキャプションに「〇〇釣る友だちに送ったって」を1か所", { type:"cap" }],
+    ["キャプションの1文目に魚種・釣り方", has(cap1, kws), "IGキャプションの最初の文（#PRの次）に、魚種と釣り方を入れる", { type:"cap" }],
+    ["ハッシュタグ5個以内", tags >= 1 && tags <= 5, "IGのハッシュタグを1〜5個にする（今は" + tags + "個）", { type:"cap" }],
+    ["二択の問いかけ", /[？?]/.test(q2) && /派|どっち|どちら|か[？?]|[？?].*[？?]/.test(q2), "ラストを「A派？B派？」の形にする", { type:"finish" }],
+    ["数字か手順のコツが3つ以上", nums >= 3 || (follow && nums >= 2) || /コツ\s*(?:は|を)?\s*([3-9３-９])\s*[個つ]/.test(p.diag || ""), "g・号・秒・回数などの数字つきのコツを3つ以上（今は" + nums + "つ）", { type:"clip", i:0 }],
+    ["キャプションにURLなし", !/https?:\/\/|amzn|www\./.test(cap + ttCap), "キャプションのURLを消す（リンクはプロフィール・ストーリーズへ）", { type:"cap" }]
+  ];
+  return { items:R.map(([name, ok, hint, jump]) => ({ name, ok:!!ok, hint, jump })), pass:R.filter(x => x[1]).length, total:R.length, sec:+tot.toFixed(1), nums };
+}
+function renderAlgo(){
+  const box = $("#algoList"); if (!box) return;
+  box.innerHTML = ""; const p = state.project;
+  if (!p) { box.append(h("div", { class:"small" }, "編集中の動画がありません")); return; }
+  const r = algoCheck(p);
+  box.append(h("div", { style:"font-weight:800;margin:6px 0" }, r.pass + " / " + r.total + (r.pass === r.total ? "　すべてOK" : "")));
+  for (const x of r.items) {
+    box.append(h("div", { class:"ng" },
+      h("span", { class:"lv " + (x.ok ? "" : "warn") }, x.ok ? "OK" : "注意"),
+      h("div", { style:"flex:1" }, x.name + (x.ok ? "" : "：" + x.hint)),
+      !x.ok && x.jump ? h("button", { class:"mini", style:"flex:none", onclick:() => jumpTo(x.jump) }, "直す") : null));
+  }
+}
+function renderAngles(){
+  const box = $("#angleBox"), btn = $("#btnAngle"); if (!box || !btn) return;
+  const A = state.angles, son = /sonnet/.test(settings.claudeModel || "");
+  btn.textContent = (A ? "🎯 切り口を出し直す" : "🎯 切り口を3案出す") + "（約" + (son ? 6 : 12) + "円）";
+  btn.className = A ? "full" : "primary";
+  box.innerHTML = ""; if (!A) return;
+  for (const a of A.list) {
+    const rec = a.n === A.pick;
+    box.append(h("div", { class:"angle" + (rec ? " best" : "") },
+      h("div", { class:"hd" }, h("span", {}, "切り口" + a.n + "　" + a.type), rec ? h("span", { class:"warn" }, "★おすすめ") : null),
+      h("div", { class:"hk" }, a.hook),
+      a.show ? h("div", { class:"small", style:"margin-top:4px;color:var(--text)" }, a.show) : null,
+      h("div", {}, h("span", { class:"tg" }, "狙い：" + a.aim), a.dur ? h("span", { class:"tg" }, a.dur + "秒") : null),
+      a.why || (rec && A.pickWhy) ? h("div", { class:"small", style:"margin-top:6px" }, "理由：" + [a.why, rec ? A.pickWhy : ""].filter(Boolean).join("／")) : null,
+      h("div", { class:"row" }, h("button", { class:"primary", onclick:() => runClaudeScript(a) }, "この切り口で台本を作る（約" + (son ? 12 : 25) + "円）"))));
+  }
+}
 /* ② 自動：アプリ → GAS → Claude API → ③に入れて、そのまま作る */
 const CL_MODELS = { "claude-opus-5-5":"Opus 5.5", "claude-sonnet-5-5":"Sonnet 5.5" };
-$("#btnClAuto").onclick = async () => {
+async function ensureClPkg(){ if (!state.clPkg) { const pk = await buildClaudePackage(); state.clPkg = pk; renderClaudeCard(); } return state.clPkg; }
+async function clImages(pk){ const images = []; for (const f of pk.files) images.push({ type:f.type || "image/jpeg", data:await blobToB64(f) }); return images; }
+function clGasErr(e){ return /不明な処理/.test(e.message) ? new Error("GASが古いままです。新しいGASを貼ってデプロイしてください") : e; }
+const clYenInfo = j => "約" + j.usage.yen + "円（今月" + j.month.count + "回・約" + j.month.yen + "円／上限" + j.month.limit + "回）";
+/* ②-1 切り口を3案（台本は書かせない）。失敗しても「切り口なしで台本」はそのまま使える */
+$("#btnAngle").onclick = async () => {
+  if (!gasReady()) { toast("設定でGASのURLとトークンを入れてください"); return; }
+  const model = settings.claudeModel || "claude-opus-5-5", msg = $("#angleMsg");
+  const FALL = "下の「切り口なしで台本を書かせる」で、そのまま進められます";
+  const j = await runJob("切り口を3案出す", async () => {
+    const pk = await ensureClPkg();
+    Busy.set(0.3, "画像を準備しています（" + pk.files.length + "枚）");
+    const images = await clImages(pk);
+    Busy.set(0.45, "Claude（" + (CL_MODELS[model] || model) + "）が切り口を考えています。30秒〜1分かかります");
+    try { return await gas("claude", { model, text:angleText(), images, theme:("切り口｜" + ((state.make && state.make.theme) || "")).slice(0, 60) }, { timeout:330000 }); }
+    catch (e) { throw clGasErr(e); }
+  });
+  if (!j || !j.text) { msg.textContent = "切り口を出せませんでした。" + FALL; return; }
+  const r = parseAngles(j.text);
+  log("Claude API（切り口）: " + j.model + (j.fallback ? "（予備に切替）" : "") + " / 入力" + j.usage.input + "・出力" + j.usage.output + "トークン / 約" + j.usage.yen + "円 / 読めた案" + r.angles.length + " / 読めなかった行" + r.errors.length);
+  if (!r.angles.length) {
+    state.angles = null; renderAngles(); log("切り口の返事: " + String(j.text).slice(0, 300));
+    msg.textContent = "切り口を読み取れませんでした（今回 約" + j.usage.yen + "円）。" + FALL + "。もう一度押すと、また料金がかかります"; return;
+  }
+  state.angles = { list:r.angles, pick:r.pick, pickWhy:r.pickWhy };
+  renderAngles(); msg.textContent = "切り口：" + (CL_MODELS[j.model] || j.model) + "・" + clYenInfo(j);
+  toast("切り口が" + r.angles.length + "案できました。1つ選んでください", 3500);
+  $("#angleBox").scrollIntoView({ behavior:"smooth", block:"start" });
+};
+/* ②-2 台本（a＝選んだ切り口。nullなら切り口なし＝今までの方式） */
+async function runClaudeScript(a){
   if (!gasReady()) { toast("設定でGASのURLとトークンを入れてください"); return; }
   const model = settings.claudeModel || "claude-opus-5-5";
   const j = await runJob("Claudeに台本を頼む", async () => {
-    if (!state.clPkg) { const pk = await buildClaudePackage(); state.clPkg = pk; renderClaudeCard(); }
-    const pk = state.clPkg;
+    const pk = await ensureClPkg();
     Busy.set(0.3, "画像を準備しています（" + pk.files.length + "枚）");
-    const images = [];
-    for (const f of pk.files) images.push({ type:f.type || "image/jpeg", data:await blobToB64(f) });
+    const images = await clImages(pk);
     Busy.set(0.45, "Claude（" + (CL_MODELS[model] || model) + "）が台本を書いています。1分前後かかります");
-    try { return await gas("claude", { model, text:pk.text, images, theme:(state.make && state.make.theme) || "" }, { timeout:330000 }); }
-    catch (e) { if (/不明な処理/.test(e.message)) throw new Error("GASが古いままです。新しいGASを貼ってデプロイしてください"); throw e; }
+    try { return await gas("claude", { model, text:a ? claudeText2(pk.files.length, a) : pk.text, images, theme:(state.make && state.make.theme) || "" }, { timeout:330000 }); }
+    catch (e) { throw clGasErr(e); }
   });
   if (!j || !j.text) return;
   $("#clReply").value = j.text;
-  log("Claude API: " + j.model + (j.fallback ? "（予備に切替）" : "") + " / 入力" + j.usage.input + "・出力" + j.usage.output + "トークン / 約" + j.usage.yen + "円 / 今月" + j.month.count + "本・約" + j.month.yen + "円");
-  $("#clAutoInfo").textContent = "前回：" + (CL_MODELS[j.model] || j.model) + "・約" + j.usage.yen + "円（今月" + j.month.count + "本・約" + j.month.yen + "円／上限" + j.month.limit + "本）";
+  log("Claude API: " + j.model + (j.fallback ? "（予備に切替）" : "") + " / 入力" + j.usage.input + "・出力" + j.usage.output + "トークン / 約" + j.usage.yen + "円 / 今月" + j.month.count + "回・約" + j.month.yen + "円" + (a ? " / 切り口" + a.n : ""));
+  $("#clAutoInfo").textContent = "前回の台本：" + (CL_MODELS[j.model] || j.model) + "・" + clYenInfo(j);
   if (j.cut) toast("台本が長すぎて途中で切れました。足りない所は編集画面で直すか、もう一度押してください", 5000);
   else toast("台本ができました（約" + j.usage.yen + "円" + (j.fallback ? "・" + (CL_MODELS[j.model] || j.model) + "で作成" : "") + "）", 3500);
-  await $("#btnClApply").onclick();
+  state.pendingAngle = a || null;
+  try { await $("#btnClApply").onclick(); } finally { state.pendingAngle = null; }
   if (!state.project) { $("#secClManual").open = true; $("#clReply").scrollIntoView({ behavior:"smooth", block:"center" }); }
-};
+}
+$("#btnClAuto").onclick = () => runClaudeScript(null);
 $("#btnClPrep").onclick = async () => {
   if (state.clPkg) state.clPkg.urls.forEach(u => URL.revokeObjectURL(u));
   state.clPkg = null;
@@ -3987,6 +4216,7 @@ $("#btnClApply").onclick = async () => {
   if (bad.length) toast("素材" + bad.map(x => x.src).join("・") + " がありません（画像待ちとして作ります）", 4000);
   bad.forEach(x => { x.image = x.image || "素材" + x.src + "（未追加）"; x.src = null; });
   const p = projectFromScript(sc, "claude");
+  if (state.pendingAngle) { const a = state.pendingAngle; p.angle = { n:a.n, type:a.type, aim:a.aim, dur:a.dur, hook:a.hook }; }
   const nImg = p.clips.filter(c => !c.srcId).length;
   log("Claudeの台本: " + sc.scenes.length + "シーン / 画像" + nImg + " / 演出" + p.clips.reduce((a, c) => a + c.fx.length, 0) + " / 未読" + errors.length + "行");
   openProject(p); renderNext();
@@ -4005,6 +4235,11 @@ function renderNext(){
   card.hidden = !p; if (!p) return;
   const dg = $("#clDiag"); dg.hidden = !p.diag; dg.textContent = p.diag ? "Claudeのメモ" + (p.type ? "（型：" + p.type + "）" : "") + "\n" + p.diag : "";
   const box = $("#nextBody"); box.innerHTML = "";
+  { const ar = algoCheck(p), ng = ar.items.filter(x => !x.ok);
+    box.append(h("div", { class:"need" + (ng.length ? "" : " done") },
+      h("div", { class:"hd" }, h("span", {}, "📊 Instagramの点検"), h("span", { class:"small" }, ar.pass + "/" + ar.total)),
+      ng.length ? h("div", { class:"small", style:"margin-top:4px" }, ...ng.map(x => h("div", {}, "・" + x.name + "：" + x.hint))) : null,
+      p.angle && p.angle.type ? h("div", { class:"small", style:"margin-top:4px" }, "切り口：" + p.angle.type + "・狙い " + p.angle.aim) : null)); }
   const nN = p.clips.filter(c => NARR.has(c.id)).length, nT = p.clips.filter(c => String(c.narr.text || "").trim()).length;
   const vn = (VOICES.find(v => v[0] === settings.voice) || VOICES[0])[1].replace(/（.*$/, "");
   box.append(h("div", { class:"need" + (nT && nN >= nT ? " done" : "") },
@@ -4339,7 +4574,7 @@ function jumpTo(j){
   if (j.type === "tel") { $("#secTel").open = true; $("#secTel").scrollIntoView({ behavior:"smooth" }); }
   if (j.type === "finish") { $("#secFinish").open = true; $("#secFinish").scrollIntoView({ behavior:"smooth" }); }
 }
-$("#btnNg").onclick = () => { if (state.project) renderNg(ngCheck(state.project)); };
+$("#btnNg").onclick = () => { if (state.project) renderNg(ngCheck(state.project)); renderAlgo(); };
 
 /* ---------- 投稿用の文（IG・TikTok・YouTube）---------- */
 function tagCountText(n, lo, hi){ return "ハッシュタグ " + n + "個" + (lo === hi ? (n !== lo ? "（" + lo + "個にしてください）" : "") : (n > hi ? "（" + hi + "個までにしてください）" : n < lo ? "（" + lo + "〜" + hi + "個がおすすめ）" : "")); }
@@ -4820,6 +5055,7 @@ function showTab(name){
     renderQOpts(); renderCap(); renderMetrics();
     $("#expHint").textContent = state.project ? "編集中：" + state.project.name + "（" + f1(totalOf(state.project)) + "秒）" : "編集中の動画はありません";
     if (state.project) renderNg(ngCheck(state.project));
+    renderAlgo();
     const F = state.project && state.project.finish; $("#expVarB").disabled = !(F && F.hookOn && F.hooks.filter(Boolean).length > 1);
   }
   window.scrollTo(0, 0);
@@ -4839,6 +5075,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) PV.pa
   state.make = settings.make;
   if (!state.make.date) state.make.date = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   state.trend = lsGet("frs_trend");
+  state.algo = lsGet("frs_algo");
   state.sheetProducts = gasReady() ? lsGet("frs_products") : null;
   renderSources(); renderAnaMode(); renderGenForm(); renderQOpts(); renderResults(); renderMakeForm();
   try { await loadLib(); await loadLogoImg(); } catch (e) { log("ライブラリ読込失敗: " + e.message); }
@@ -4847,7 +5084,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) PV.pa
   renderPolicy();
   ensureFonts(["あ"]).then(() => PV.redraw());
   if (settings.gasUrl) fetchTrend(true);
-  if (gasReady()) { loadPolicy(true); loadProducts(true).then(() => renderMakeForm()); if (!settings.sheetUrl) loadSheetUrl(true); }
+  if (gasReady()) { loadPolicy(true); loadAlgo(); loadProducts(true).then(() => renderMakeForm()); if (!settings.sheetUrl) loadSheetUrl(true); }
   loadReviews(true);
 })();
 </script>
