@@ -505,7 +505,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <div class="card">
       <h2>Claude（台本）</h2>
       <label class="fld">モデル</label>
-      <select id="sClModel"><option value="claude-opus-5-5">Opus 5.5（標準・台本 約25円／切り口 約12円）</option><option value="claude-sonnet-5-5">Sonnet 5.5（台本 約12円／切り口 約6円）</option></select>
+      <select id="sClModel"><option value="claude-opus-5-6">Opus 5.6（標準・台本 約40円／切り口 約26円）</option><option value="claude-opus-5-5">Opus 5.5（台本 約40円／切り口 約26円）</option><option value="claude-sonnet-5-6">Sonnet 5.6（台本 約20円／切り口 約13円）</option></select>
       <div class="row"><button id="btnClUsage">今月の利用を確認</button></div>
       <div class="t" id="sClUsage"></div>
       <div class="small">台本の指示は、台帳シートの「台本プロンプト」タブのA1です。ここを直すと、次の台本から2人とも反映されます。</div>
@@ -589,7 +589,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-22b";
+const BUILD = "2026-12-22c";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -678,7 +678,7 @@ const DEF_SETTINGS = {
   gasUrl:"", gasToken:"", policy:"", policyDate:"", extraProducts:"",
   make:{ theme:"", purpose:"save", product:"", productFree:"", date:"", dur:30, style:"fellows" },
   look:{ font:"mincho", scheme:"fellows", anim:"slide", c1:"#ffffff", c2:"#000000" },
-  claudeModel:"claude-opus-5-5", voice:"Leda", yomi:"バチキソ=ばちきそ\n40g=40グラム\n30g=30グラム", endTel:true
+  claudeModel:"claude-opus-5-6", voice:"Leda", yomi:"バチキソ=ばちきそ\n40g=40グラム\n30g=30グラム", endTel:true
 };
 let settings = (() => { try { return Object.assign(deep(DEF_SETTINGS), JSON.parse(localStorage.getItem("frs_settings") || "{}")); } catch (_) { return deep(DEF_SETTINGS); } })();
 settings.logo = Object.assign(deep(DEF_SETTINGS.logo), settings.logo || {});
@@ -686,6 +686,7 @@ settings.make = Object.assign(deep(DEF_SETTINGS.make), settings.make || {});
 settings.look = Object.assign(deep(DEF_SETTINGS.look), settings.look || {});
 if (/^gemini-3\.(8|7)-flash$/.test(settings.model || "")) settings.model = GEM_DEFAULT;   // 混雑が続くモデルからの移行
 if (!settings.mig29b) { if (settings.look.anim === "pop") settings.look.anim = "slide"; settings.mig29b = 1; try { localStorage.setItem("frs_settings", JSON.stringify(settings)); } catch (_) {} }   // 文字の動きの標準をスライドへ
+if (!settings.mig1222) { settings.claudeModel = /sonnet/.test(settings.claudeModel || "") ? "claude-sonnet-5-6" : "claude-opus-5-6"; settings.mig1222 = 1; try { localStorage.setItem("frs_settings", JSON.stringify(settings)); } catch (_) {} }   // 5.5 → 5.6（1回だけ。あとから5.5に戻しても上書きしない）
 function saveSettings(){ try { localStorage.setItem("frs_settings", JSON.stringify(settings)); } catch (_) {} }
 /* ---------- GAS（Gemini中継・台帳）---------- */
 const gasReady = () => !!(settings.gasUrl && settings.gasToken);
@@ -2415,25 +2416,37 @@ function autosave(){
     lsSet("frs_project", data);
   }, 600);
 }
+/* 保存した編集の素材を、いま選んである素材から探す。選び直すと日時が変わる端末があるので、日時→大きさ→名前の順にゆるめて照合する */
+function sigParts(sig){ const a = String(sig).split("|"); const lm = a.pop(), size = a.pop(), name = a.join("|"); return { name, size, lm, base:name.toLowerCase().replace(/\.[^.]+$/, "") }; }
+function findBySig(sig, sigs){
+  const w = sigParts(sig), src = state.sources, exact = src.find(s => s.sig === sig); if (exact) return exact;
+  const one = f => { const r = src.filter(s => f(sigParts(s.sig)) && !sigs.includes(s.sig)); return r.length === 1 ? r[0] : null; };
+  const same = one(x => x.base === w.base && x.size === w.size); if (same) return same;
+  if (/^(image|video|img)$/.test(w.base) || sigs.filter(g => sigParts(g).base === w.base).length > 1) return null;   // どれも同じ名前になる端末では、名前だけでは決めない
+  return one(x => x.base === w.base);
+}
 function checkRestore(){
   const d = lsGet("frs_project");
   if (!d || !d.project) { $("#restoreCard").hidden = true; return; }
-  const have = new Set(state.sources.map(s => s.sig));
-  const ok = d.sigs.every(s => have.has(s));
+  const list = d.sigs.map(g => ({ name:sigParts(g).name, s:findBySig(g, d.sigs) }));
+  const got = list.filter(x => x.s).length, all = list.length, ok = got === all;
   $("#restoreCard").hidden = false;
-  const got = d.sigs.filter(s => have.has(s)).length;
-  $("#restoreText").innerHTML = "前回の編集「<b>" + d.project.name + "</b>」が残っています。" + (ok ? "<br><b>復元できます。</b>" : "<br>使っていた素材をあと<b>" + (d.sigs.length - got) + "本</b>追加すると復元できます（" + got + "/" + d.sigs.length + "）。");
-  $("#btnRestore").disabled = !ok; $("#btnRestore").classList.toggle("primary", ok);
+  const box = $("#restoreText"); box.innerHTML = "";
+  box.append("前回の編集「", h("b", {}, d.project.name), "」が残っています。", h("br"),
+    ok ? h("b", {}, "復元できます。") : h("span", {}, "「素材を追加」で、次の素材を選び直してください（" + got + "/" + all + "）。"));
+  if (!ok) box.append(h("div", { class:"small", id:"restoreList", style:"margin-top:6px" }, ...list.map(x => h("div", { class:x.s ? "ok" : "" }, (x.s ? "✓ " : "・") + x.name))));
+  const bt = $("#btnRestore"); bt.disabled = !got && all > 0; bt.classList.toggle("primary", ok);
+  bt.textContent = ok || !got ? "前回の編集を復元" : "足りないまま復元（" + (all - got) + "本は空き）";
 }
 $("#btnRestore").onclick = () => {
   const d = lsGet("frs_project"); if (!d) return;
-  const p = d.project;
+  const p = d.project; let miss = 0;
   for (const c of p.clips) {
-    if (!c.srcSig) { c.srcId = null; delete c.srcSig; continue; }
-    const s = state.sources.find(x => x.sig === c.srcSig); if (!s) { toast("素材が足りません"); return; }
-    c.srcId = s.id; delete c.srcSig;
+    const s = c.srcSig ? findBySig(c.srcSig, d.sigs) : null;
+    if (c.srcSig && !s) miss++;
+    c.srcId = s ? s.id : null; delete c.srcSig;
   }
-  openProject(p); showTab("edit"); toast("復元しました");
+  openProject(p); showTab("edit"); toast(miss ? "復元しました。「素材未設定」のカット" + miss + "つに、素材を選んでください" : "復元しました", miss ? 4500 : undefined);
 };
 $("#btnRestoreDel").onclick = () => { try { localStorage.removeItem("frs_project"); } catch (_) {} $("#restoreCard").hidden = true; };
 
@@ -3124,7 +3137,7 @@ function openSettings(){
   $("#sheetSettings").hidden = false;
   const vs = $("#sVoice"); vs.innerHTML = ""; VOICES.forEach(([k, v]) => vs.append(h("option", { value:k }, v))); vs.value = settings.voice || "Leda";
   $("#sYomi").value = settings.yomi || "";
-  $("#sClModel").value = settings.claudeModel || "claude-opus-5-5";
+  $("#sClModel").value = settings.claudeModel || "claude-opus-5-6";
   $("#sKey").value = settings.apiKey;
   $("#sGasUrl").value = settings.gasUrl || ""; $("#sGasTok").value = settings.gasToken || "";
   $("#sProducts").value = settings.extraProducts || "";
@@ -3954,8 +3967,8 @@ async function buildClaudePackage(){
 function renderClaudeCard(){
   const card = $("#claudeCard"); card.hidden = !state.sources.length || !(state.materials.length || state.sources.some(s => s.ai || isImg(s)));
   const pk = state.clPkg; $("#clPkg").hidden = !pk;
-  const lbl = CL_MODELS[settings.claudeModel || "claude-opus-5-5"] || "Opus 5.5";
-  $("#btnClAuto").textContent = "切り口なしで台本を書かせる（" + lbl + "・" + (/sonnet/.test(settings.claudeModel || "") ? "約12" : "約25") + "円）";
+  const lbl = CL_MODELS[settings.claudeModel || "claude-opus-5-6"] || "Opus 5.6";
+  $("#btnClAuto").textContent = "切り口なしで台本を書かせる（" + lbl + "・" + (/sonnet/.test(settings.claudeModel || "") ? "約20" : "約40") + "円）";
   renderAngles();
   const box = $("#clThumbs"); box.innerHTML = "";
   if (!pk) return;
@@ -4137,7 +4150,7 @@ function renderAlgo(){
 function renderAngles(){
   const box = $("#angleBox"), btn = $("#btnAngle"); if (!box || !btn) return;
   const A = state.angles, son = /sonnet/.test(settings.claudeModel || "");
-  btn.textContent = (A ? "🎯 切り口を出し直す" : "🎯 切り口を3案出す") + "（約" + (son ? 6 : 12) + "円）";
+  btn.textContent = (A ? "🎯 切り口を出し直す" : "🎯 切り口を3案出す") + "（約" + (son ? 13 : 26) + "円）";
   btn.className = A ? "full" : "primary";
   box.innerHTML = ""; if (!A) return;
   for (const a of A.list) {
@@ -4148,11 +4161,11 @@ function renderAngles(){
       a.show ? h("div", { class:"small", style:"margin-top:4px;color:var(--text)" }, a.show) : null,
       h("div", {}, h("span", { class:"tg" }, "狙い：" + a.aim), a.dur ? h("span", { class:"tg" }, a.dur + "秒") : null),
       a.why || (rec && A.pickWhy) ? h("div", { class:"small", style:"margin-top:6px" }, "理由：" + [a.why, rec ? A.pickWhy : ""].filter(Boolean).join("／")) : null,
-      h("div", { class:"row" }, h("button", { class:"primary", onclick:() => runClaudeScript(a) }, "この切り口で台本を作る（約" + (son ? 12 : 25) + "円）"))));
+      h("div", { class:"row" }, h("button", { class:"primary", onclick:() => runClaudeScript(a) }, "この切り口で台本を作る（約" + (son ? 20 : 40) + "円）"))));
   }
 }
 /* ② 自動：アプリ → GAS → Claude API → ③に入れて、そのまま作る */
-const CL_MODELS = { "claude-opus-5-5":"Opus 5.5", "claude-sonnet-5-5":"Sonnet 5.5" };
+const CL_MODELS = { "claude-opus-5-6":"Opus 5.6", "claude-opus-5-5":"Opus 5.5", "claude-sonnet-5-6":"Sonnet 5.6", "claude-sonnet-5-5":"Sonnet 5.5" };
 async function ensureClPkg(){ if (!state.clPkg) { const pk = await buildClaudePackage(); state.clPkg = pk; renderClaudeCard(); } return state.clPkg; }
 async function clImages(pk){ const images = []; for (const f of pk.files) images.push({ type:f.type || "image/jpeg", data:await blobToB64(f) }); return images; }
 function clGasErr(e){ return /不明な処理/.test(e.message) ? new Error("GASが古いままです。新しいGASを貼ってデプロイしてください") : e; }
@@ -4160,7 +4173,7 @@ const clYenInfo = j => "約" + j.usage.yen + "円（今月" + j.month.count + "�
 /* ②-1 切り口を3案（台本は書かせない）。失敗しても「切り口なしで台本」はそのまま使える */
 $("#btnAngle").onclick = async () => {
   if (!gasReady()) { toast("設定でGASのURLとトークンを入れてください"); return; }
-  const model = settings.claudeModel || "claude-opus-5-5", msg = $("#angleMsg");
+  const model = settings.claudeModel || "claude-opus-5-6", msg = $("#angleMsg");
   const FALL = "下の「切り口なしで台本を書かせる」で、そのまま進められます";
   const j = await runJob("切り口を3案出す", async () => {
     const pk = await ensureClPkg();
@@ -4185,7 +4198,7 @@ $("#btnAngle").onclick = async () => {
 /* ②-2 台本（a＝選んだ切り口。nullなら切り口なし＝今までの方式） */
 async function runClaudeScript(a){
   if (!gasReady()) { toast("設定でGASのURLとトークンを入れてください"); return; }
-  const model = settings.claudeModel || "claude-opus-5-5";
+  const model = settings.claudeModel || "claude-opus-5-6";
   const j = await runJob("Claudeに台本を頼む", async () => {
     const pk = await ensureClPkg();
     Busy.set(0.3, "画像を準備しています（" + pk.files.length + "枚）");
