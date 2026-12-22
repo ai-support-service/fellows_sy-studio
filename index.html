@@ -589,13 +589,13 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-22a";
+const BUILD = "2026-12-22b";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
 const GEM_DEFAULT = "gemini-3.6-flash";
 const GEM_LITE = "gemini-3.5-flash-lite";
-const GEM_CHAIN = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];   // 混雑・上限のときはこの順に切り替える
+const GEM_CHAIN = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"];   // 混雑・上限のときはこの順に切り替える
 const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"];
 const VOICES = [
   ["Leda", "声A（明るめ・若い女性）"], ["Zephyr", "声B（はきはき・女性）"], ["Laomedeia", "声C（元気・女性）"],
@@ -1115,20 +1115,18 @@ function parseJSONLoose(txt){
   if (a >= 0 && b > a) t = t.slice(a, b + 1);
   return JSON.parse(t);
 }
-const gemSkip = new Set();   // このセッションで混雑・上限だったモデル
-function nextModel(m){
-  const i = GEM_CHAIN.indexOf(m);
-  for (const x of (i >= 0 ? GEM_CHAIN.slice(i + 1) : GEM_CHAIN)) if (x !== m && !gemSkip.has(x)) return x;
-  return null;
-}
+/* 混雑・上限だったモデルを、しばらく使わない（混雑3分・上限60分たったら、また試す） */
+const gemSkip = { m:new Map(), add(x, min){ this.m.set(x, Date.now() + min * 60000); }, has(x){ return (this.m.get(x) || 0) > Date.now(); }, clearBusy(){ for (const [k, t] of this.m) if (t - Date.now() <= 3 * 60000) this.m.delete(k); } };
+function nextModel(m){ return GEM_CHAIN.find(x => x !== m && !gemSkip.has(x)) || null; }
+const GEM_WAITS = [20, 40];   // 全部のモデルが混雑していたら、この秒数だけ待って最初からやり直す
 async function gemini(parts, opt){
   opt = opt || {};
   if (!aiReady()) throw new Error("Geminiが未設定です（設定でGASのURLとトークンを入れてください）");
   const via = gasReady() ? "GAS" : "直接";
   let model = opt.model || settings.model || GEM_DEFAULT;
   if (!opt.model && gemSkip.has(model)) model = nextModel(model) || model;
-  let busyTry = 0;
-  for (let attempt = 0; attempt < 8; attempt++) {
+  let busyTry = 0, round = 0, sawBusy = false;
+  for (let attempt = 0; attempt < 30; attempt++) {
     Busy.check();
     const ctl = new AbortController(); Busy.abort = ctl;
     const to = setTimeout(() => ctl.abort(), opt.timeout || 150000);
@@ -1166,10 +1164,20 @@ async function gemini(parts, opt){
     try { msg = JSON.parse(body).error.message || body; } catch (_) {}
     const res = { status };
     log("Gemini " + status + " (" + model + "・" + via + "): " + String(msg).slice(0, 300));
-    if (res.status === 429 || res.status === 500 || res.status === 503) {
-      if (res.status !== 429 && busyTry < 1) { busyTry++; await sleep(3000); continue; }   // 混雑は1回だけ待って再試行
-      gemSkip.add(model); busyTry = 0;
-      const nx = opt.model ? null : nextModel(model);
+    const busy = res.status === 500 || res.status === 503; if (busy) sawBusy = true;
+    if (res.status === 429 || busy || (res.status === 404 && !opt.model && (sawBusy || nextModel(model)))) {
+      if (busy && busyTry < 1) { busyTry++; await sleep(3000); continue; }   // 混雑は1回だけ待って再試行
+      gemSkip.add(model, busy ? 3 : 60); busyTry = 0;
+      let nx = opt.model ? null : nextModel(model);
+      if (!nx && !opt.model && round < GEM_WAITS.length) {   // 全部だめなら、待ってからもう一周
+        gemSkip.clearBusy();
+        const back = GEM_CHAIN.find(x => !gemSkip.has(x));
+        if (back) {
+          const w = GEM_WAITS[round++]; log("全モデル混雑: " + w + "秒待って再実行（" + round + "/" + GEM_WAITS.length + "）");
+          for (let k = w; k > 0; k--) { Busy.check(); Busy.set(null, "Geminiが混雑しています。" + k + "秒後にもう一度試します（" + round + "/" + GEM_WAITS.length + "回目）"); await sleep(1000); }
+          Busy.set(null, "もう一度AIに聞いています（1〜3分）"); model = back; continue;
+        }
+      }
       if (nx) { toast((res.status === 429 ? "無料枠の上限" : "混雑") + "のため " + nx + " に切り替えます", 4000); log("モデル切替: " + model + " → " + nx); model = nx; continue; }
       throw new Error(res.status === 429 ? "Geminiの無料枠の上限に達しました（時間をおくか翌日に再実行）" : "Geminiが混雑しています（数分おいて再実行）");
     }
