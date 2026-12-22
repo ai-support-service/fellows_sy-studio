@@ -589,7 +589,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-22c";
+const BUILD = "2026-12-22d";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -887,7 +887,7 @@ $("#fileIn").onchange = async e => {
     }
   });
   if (!state.meta.date && state.sources[0]) state.meta.date = todayStr(new Date(state.sources[0].lastModified || Date.now()));
-  renderSources(); renderAnaMode(); checkRestore(); renderGenForm();
+  renderSources(); renderAnaMode(); checkRestore(); renderGenForm(); fillWanted();
 };
 /* 画像素材：ブラウザでJPEGに変換（HEIC対策・最大2160px） */
 async function makeImageSource(f, sig){
@@ -2411,8 +2411,8 @@ function autosave(){
   asTimer = setTimeout(() => {
     const p = state.project; if (!p) return;
     const sigOf = id => (srcById(id) || {}).sig;
-    const data = { saved:Date.now(), project:deep(p), sigs:[...new Set(p.clips.map(c => sigOf(c.srcId)).filter(Boolean))] };
-    data.project.clips.forEach(c => { c.srcSig = sigOf(c.srcId) || null; });
+    const data = { saved:Date.now(), project:deep(p), sigs:[...new Set(p.clips.map(c => sigOf(c.srcId) || c.wantSig).filter(Boolean))] };
+    data.project.clips.forEach(c => { c.srcSig = sigOf(c.srcId) || c.wantSig || null; });
     lsSet("frs_project", data);
   }, 600);
 }
@@ -2433,10 +2433,10 @@ function checkRestore(){
   $("#restoreCard").hidden = false;
   const box = $("#restoreText"); box.innerHTML = "";
   box.append("前回の編集「", h("b", {}, d.project.name), "」が残っています。", h("br"),
-    ok ? h("b", {}, "復元できます。") : h("span", {}, "「素材を追加」で、次の素材を選び直してください（" + got + "/" + all + "）。"));
+    ok ? h("b", {}, "復元できます。") : h("span", {}, "「素材を追加」で、次の素材を選び直してください（" + got + "/" + all + "）。先に復元して、あとから素材を足してもかまいません。"));
   if (!ok) box.append(h("div", { class:"small", id:"restoreList", style:"margin-top:6px" }, ...list.map(x => h("div", { class:x.s ? "ok" : "" }, (x.s ? "✓ " : "・") + x.name))));
-  const bt = $("#btnRestore"); bt.disabled = !got && all > 0; bt.classList.toggle("primary", ok);
-  bt.textContent = ok || !got ? "前回の編集を復元" : "足りないまま復元（" + (all - got) + "本は空き）";
+  const bt = $("#btnRestore"); bt.disabled = false; bt.classList.toggle("primary", ok);
+  bt.textContent = ok ? "前回の編集を復元" : "先に復元（素材" + (all - got) + "本はあとで）";
 }
 $("#btnRestore").onclick = () => {
   const d = lsGet("frs_project"); if (!d) return;
@@ -2444,10 +2444,21 @@ $("#btnRestore").onclick = () => {
   for (const c of p.clips) {
     const s = c.srcSig ? findBySig(c.srcSig, d.sigs) : null;
     if (c.srcSig && !s) miss++;
-    c.srcId = s ? s.id : null; delete c.srcSig;
+    c.srcId = s ? s.id : null; c.wantSig = s ? null : (c.srcSig || null); delete c.srcSig;
   }
-  openProject(p); showTab("edit"); toast(miss ? "復元しました。「素材未設定」のカット" + miss + "つに、素材を選んでください" : "復元しました", miss ? 4500 : undefined);
+  openProject(p); showTab("edit"); toast(miss ? "復元しました。「作成」の「素材を追加」で素材を選び直すと、カットに自動で入ります（あと" + miss + "カット）" : "復元しました", miss ? 6000 : undefined);
 };
+/* 素材が足りないまま復元したあとに素材を足したら、空いているカットへ自動で入れる */
+function fillWanted(){
+  const p = state.project; if (!p) return;
+  const sigs = [...new Set(p.clips.map(c => c.wantSig).filter(Boolean))]; if (!sigs.length) return;
+  let n = 0;
+  for (const c of p.clips) { if (c.srcId || !c.wantSig) continue; const s = findBySig(c.wantSig, sigs); if (s) { c.srcId = s.id; c.wantFill = 1; n++; } }
+  p.clips.forEach(c => { if (c.wantFill) { delete c.wantFill; c.wantSig = null; } });
+  const left = p.clips.filter(c => !c.srcId && c.wantSig).length;
+  if (n) { projChanged(true); PV.redraw(); renderNext(); }
+  toast(left ? "あと" + left + "カットの素材が見つかりません。編集画面のカットで選んでください" : "素材がカットに入りました。編集画面で続けられます", 5000);
+}
 $("#btnRestoreDel").onclick = () => { try { localStorage.removeItem("frs_project"); } catch (_) {} $("#restoreCard").hidden = true; };
 
 function numCtl(val, step, onSet, fmt){
@@ -2474,11 +2485,11 @@ function renderClips(){
       projChanged(true); PV.seek(Math.max(0, starts(p)[i] + (c.out - c.in) - 0.3));
     };
     const srcSel = h("select", { onchange:e => {
-      const ns = srcById(e.target.value); c.srcId = ns ? ns.id : null;
+      const ns = srcById(e.target.value); c.srcId = ns ? ns.id : null; if (ns) c.wantSig = null;
       if (ns && isImg(ns)) { const dd = c.out - c.in; c.in = 0; c.out = q(dd); }
       else if (ns) { const dd = Math.min(c.out - c.in, ns.dur - 0.1); c.in = clamp(c.in, 0, ns.dur - dd - 0.05); c.out = c.in + dd; }
       projChanged(true); PV.seek(starts(p)[i]); } });
-    srcSel.append(h("option", { value:"" }, "（素材未設定）"));
+    srcSel.append(h("option", { value:"" }, "（素材未設定" + (c.wantSig ? "：" + sigParts(c.wantSig).name : "") + "）"));
     state.sources.forEach((x, k) => srcSel.append(h("option", { value:x.id }, "素材" + (k + 1) + "：" + x.name + (isImg(x) ? "（画像）" : ""))));
     srcSel.value = s ? s.id : "";
     const nr = NARR.get(c.id);
