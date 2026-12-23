@@ -203,6 +203,16 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <div id="trendBody"></div>
   </div>
   <div class="small" id="policyLine" style="margin:-4px 4px 10px"></div>
+  <div class="card" id="stockCard" hidden>
+    <h2>今週の作り置き（撮る前に見る）</h2>
+    <div class="small" style="margin-bottom:6px">Claudeが毎週月曜に、次の釣行で撮るネタと場面を書いています。撮ったあと、下で台本を頼みます。</div>
+    <div id="stockBox"></div>
+  </div>
+  <div class="card" id="ordersCard" hidden>
+    <h2>届いた台本</h2>
+    <div id="orderBox"></div>
+    <div class="row"><button class="mini" id="btnOrderReload">もう一度確かめる</button></div>
+  </div>
   <div class="card">
     <h2>素材（動画・画像）</h2>
     <button class="primary" id="btnAdd2">素材を追加（まとめて選べます）</button>
@@ -215,6 +225,8 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <label class="fld">目的</label><div class="chips" id="mkPurpose"></div>
     <label class="fld">宣伝する商品（任意）</label><select id="mkProduct"></select>
     <input type="text" id="mkProductFree" placeholder="一覧にない商品は正式名称を入力" style="margin-top:6px" hidden>
+    <label class="fld">事実メモ（任意）</label><textarea id="mkFacts" rows="3" placeholder="材料・寸法・釣果・日付など。例：ハリス3号を60cm。10/7に15枚"></textarea>
+    <div class="small">ここに書いた事実は、台本でそのまま使います。書いていない事実は作りません。</div>
     <label class="fld">投稿予定日</label><input type="date" id="mkDate">
     <div class="row nw">
       <div style="flex:1"><label class="fld">尺</label><select id="mkDur"><option value="15">15秒</option><option value="25">25秒</option><option value="60">60秒</option></select></div>
@@ -228,12 +240,27 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
   </div>
   <div class="card muse" id="claudeCard" hidden>
     <h2>② Claudeに台本を頼む</h2>
-    <div class="t">まず切り口を3案出し、選んだ1つでClaudeが台本とキャプションを書きます。そのまま編集まで進みます。</div>
+    <button class="primary" id="btnOrder">📮 無料で頼む（あとで届く）</button>
+    <div class="small" id="orderHint" style="margin:6px 2px 10px">料金はかかりません。Claudeが朝7時台と夜19時台に台本を書き、上の「届いた台本」に出します。素材はそのままにしておいてください（閉じても、同じ素材を入れ直せば使えます）。</div>
+    <details class="sec" id="secPaid"><summary>今すぐ作る（有料・1本 約66円）</summary>
+    <div class="t" style="margin-top:8px">まず切り口を3案出し、選んだ1つでClaudeが台本とキャプションを書きます。そのまま編集まで進みます。</div>
     <button class="primary" id="btnAngle">🎯 切り口を3案出す</button>
     <div class="small" id="angleMsg" style="margin:6px 2px 0"></div>
     <div id="angleBox"></div>
     <button class="full" id="btnClAuto" style="margin-top:10px">切り口なしで台本を書かせる</button>
     <div class="small" id="clAutoInfo" style="margin:6px 2px 0"></div>
+    </details>
+    <details class="sec" id="secFill"><summary>AIなしで組む（その場・無料）</summary>
+    <div class="small" style="margin:8px 0">型カードの骨組みに、下の言葉を当てはめて台本にします。言い回しは素朴なので、編集画面で直してください。</div>
+    <label class="fld">型カード</label><select id="flCard"></select>
+    <label class="fld">最初の一言（困りごと・結果。12文字まで）</label><input type="text" id="flHook" placeholder="例：PEに輪っか、切らない">
+    <label class="fld">やること</label><input type="text" id="flDo" placeholder="例：ドラグをゆるめて、輪っかの先まで引き出す">
+    <label class="fld">数字・コツ（3つ。「、」で区切る）</label><input type="text" id="flTips" placeholder="例：ドラグ1回転、輪っかの先まで、張ったまま巻く">
+    <label class="fld">やりがちな間違い（任意）</label><input type="text" id="flBad" placeholder="例：そのまま巻く">
+    <label class="fld">結果</label><input type="text" id="flResult" placeholder="例：張ったまま巻けば元どおり">
+    <label class="fld">最後の一言（任意）</label><input type="text" id="flLast" placeholder="例：切る派？直す派？（空なら「これ、覚えといて」）">
+    <div class="row"><button class="primary" id="btnFill">この言葉で組む</button></div>
+    </details>
     <details class="sec" id="secClManual" style="margin-top:10px"><summary>手動で頼む（Claudeアプリにコピーして貼る）</summary>
     <button id="btnClPrep">依頼文と画像を作る</button>
     <div id="clPkg" hidden>
@@ -589,7 +616,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-23a";
+const BUILD = "2026-12-23b";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -676,7 +703,7 @@ const DEF_SETTINGS = {
   styles:["fellows"], durs:[30], pats:["story","hook"],
   logo:{ enabled:false, pos:"tr", size:0.2, opacity:0.9 },
   gasUrl:"", gasToken:"", policy:"", policyDate:"", extraProducts:"",
-  make:{ theme:"", purpose:"save", product:"", productFree:"", date:"", dur:25, style:"fellows" },
+  make:{ theme:"", purpose:"save", product:"", productFree:"", date:"", dur:25, style:"fellows", facts:"" },
   look:{ font:"mincho", scheme:"fellows", anim:"slide", c1:"#ffffff", c2:"#000000" },
   claudeModel:"claude-opus-5-6", voice:"Leda", yomi:"バチキソ=ばちきそ\n40g=40グラム\n30g=30グラム", endTel:true
 };
@@ -861,7 +888,7 @@ const state = {
   results:[],        // {id,name,blob,url,dur,size}
   meta:{ date:"", boat:"", fish:"", title:"" },
   make:null, trend:null,
-  policy:null, policyLoaded:false, sheetProducts:null, materials:[], clPkg:null, trendErr:"", policyErr:""
+  policy:null, policyLoaded:false, sheetProducts:null, materials:[], clPkg:null, trendErr:"", policyErr:"", orders:[], stock:[]
 };
 const srcById = id => state.sources.find(s => s.id === id);
 
@@ -883,12 +910,30 @@ $("#fileIn").onchange = async e => {
       if (state.sources.some(s => s.sig === sig)) { toast("同じ動画は追加済みです"); continue; }
       const isImage = /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name);
       const s = isImage ? await makeImageSource(f, sig) : await makeSource(f, sig);
-      if (s) state.sources.push(s);
+      if (s) { try { s.shot = await shotDate(f, isImage); } catch (_) { s.shot = ""; } state.sources.push(s); }
     }
   });
   if (!state.meta.date && state.sources[0]) state.meta.date = todayStr(new Date(state.sources[0].lastModified || Date.now()));
   renderSources(); renderAnaMode(); checkRestore(); renderGenForm(); fillWanted();
 };
+/* 撮影日を素材から読む（目安）。写真はEXIFの日付の文字、動画はmvhdの作成日時。読めなければ空 */
+async function shotDate(f, isImage){
+  const part = async (a, b) => new Uint8Array(await f.slice(Math.max(0, a), Math.min(f.size, b)).arrayBuffer());
+  const ok = d => d && !isNaN(d) && d.getFullYear() >= 2005 && d.getTime() < Date.now() + 864e5 ? isoDay(d) : "";
+  if (isImage) {
+    const u = await part(0, 600000); let t = ""; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i] < 128 ? u[i] : 46);
+    const m = t.match(/(?:19|20)\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/g); if (!m) return "";
+    const d = m.map(x => x.slice(0, 10).replace(/:/g, "-")).sort()[0]; return ok(new Date(d + "T12:00:00"));
+  }
+  for (const u of [await part(0, 1200000), await part(f.size - 3000000, f.size)]) {
+    for (let i = 0; i + 24 < u.length; i++) {
+      if (u[i] !== 109 || u[i + 1] !== 118 || u[i + 2] !== 104 || u[i + 3] !== 100) continue;   // "mvhd"
+      const v = new DataView(u.buffer, u.byteOffset + i + 4), sec = v.getUint8(0) === 1 ? v.getUint32(4) * 4294967296 + v.getUint32(8) : v.getUint32(4);
+      const r = ok(new Date((sec - 2082844800) * 1000)); if (r) return r;
+    }
+  }
+  return "";
+}
 /* 画像素材：ブラウザでJPEGに変換（HEIC対策・最大2160px） */
 async function makeImageSource(f, sig){
   const id = "s" + uid();
@@ -3606,7 +3651,7 @@ function renderMakeForm(){
   sel.append(h("option", { value:"__free" }, "一覧にない（手入力）"));
   sel.value = mk.product && (mk.product === "__free" || allProducts().some(x => x.name === mk.product)) ? mk.product : "";
   $("#mkProductFree").hidden = sel.value !== "__free"; $("#mkProductFree").value = mk.productFree || "";
-  $("#mkDate").value = mk.date || "";
+  $("#mkDate").value = mk.date || ""; $("#mkFacts").value = mk.facts || "";
   if (!mk.dur || mk.dur === 30) mk.dur = 25;   /* 尺は25秒までに変更（2026-12-23）。前に選んだ30秒は25秒に読み替える */
   $("#mkDur").value = String(mk.dur);
   const ss = $("#mkStyle"); ss.innerHTML = ""; for (const [k, v] of Object.entries(STYLES)) ss.append(h("option", { value:k }, v.name)); ss.value = mk.style || "fellows";
@@ -3617,6 +3662,7 @@ $("#mkTheme").oninput = e => { state.make.theme = e.target.value; saveMake(); };
 $("#mkProduct").onchange = e => { state.make.product = e.target.value; $("#mkProductFree").hidden = e.target.value !== "__free"; if (e.target.value && e.target.value !== "__free" && state.make.purpose !== "promo") { state.make.purpose = "promo"; renderMakeForm(); } saveMake(); };
 $("#mkProductFree").oninput = e => { state.make.productFree = e.target.value; saveMake(); };
 $("#mkDate").onchange = e => { state.make.date = e.target.value; saveMake(); };
+$("#mkFacts").oninput = e => { state.make.facts = e.target.value.slice(0, 1500); state.clPkg = null; saveMake(); };
 $("#mkDur").onchange = e => { state.make.dur = +e.target.value; saveMake(); };
 $("#mkStyle").onchange = e => { state.make.style = e.target.value; saveMake(); };
 
@@ -3713,7 +3759,8 @@ function condText(){
   const mk = state.make;
   return ["テーマ：" + (mk.theme || "（素材から判断）"), "目的：" + (PURPOSES[mk.purpose] || "保存狙い"), "宣伝商品（正式名称）：" + (productName() || "なし"),
     "投稿予定日：" + (mk.date || "未定"), "尺：" + (mk.dur || 25) + "秒まで（セリフのテンポ優先。短くなってよい）", "ラストの形：" + lastForm(),
-    "素材：動画" + state.sources.filter(s => !isImg(s)).length + "本・写真" + state.sources.filter(s => isImg(s)).length + "枚", "スタイル：" + ((STYLES[mk.style] || STYLES.fellows).name)].join("\n");
+    "素材：動画" + state.sources.filter(s => !isImg(s)).length + "本・写真" + state.sources.filter(s => isImg(s)).length + "枚", "スタイル：" + ((STYLES[mk.style] || STYLES.fellows).name)]
+    .concat(String(mk.facts || "").trim() ? ["事実メモ（本人が書いた事実。台本でそのまま使う。ここと素材メモに無い事実は作らない）：\n" + String(mk.facts).trim()] : []).join("\n");
 }
 function claudeText(nImgs){
   const promo = state.make.purpose === "promo" || !!productName();
@@ -3739,7 +3786,7 @@ ${condText()}
 # 商品リスト（宣伝するときはこの正式名称だけを使う）
 ${allProducts().map(x => "- " + x.name).join("\n")}
 
-# 素材メモ（AIが動画を見て書いたもの。時刻は素材の先頭からの秒数）
+# 素材メモ（AIが動画を見て書いたもの。時刻は素材の先頭からの秒数。撮影日は素材から読んだ目安で、端末によっては取り込んだ日になる）
 ${materialsText()}
 
 # 添付画像の見方
@@ -3884,20 +3931,21 @@ function normMaterials(arr){
 /* AIの素材メモが無い素材は、個別解析（s.ai）か音・動きの自動解析から作る */
 function materialsAll(){
   return state.sources.map((s, i) => {
-    if (isImg(s)) return { src:i + 1, image:true, name:s.name };
+    if (isImg(s)) return { src:i + 1, image:true, name:s.name, shot:s.shot || "" };
     const m = state.materials.find(x => x.src === i + 1);
-    if (m) return Object.assign({ name:s.name }, m);
+    if (m) return Object.assign({ name:s.name, shot:s.shot || "" }, m);
     const hl = (s.ai && s.ai.highlights) || [];
     return { src:i + 1, name:s.name, duration:s.dur,
       scenes:hl.map(x => ({ start:x.t0, end:x.t1, desc:x.label })),
       peaks:hl.length ? hl.map(x => ({ t:x.t, type:PEAK_JA[x.type] || TYPE_JA[x.type] || "その他", desc:x.label })) : ((s.ana && s.ana.peaks) || []).map(x => ({ t:x.t, type:"その他", desc:x.label })),
-      transcript:(s.ai && s.ai.transcript) || "", auto:!hl.length };
+      transcript:(s.ai && s.ai.transcript) || "", auto:!hl.length, shot:s.shot || "" };
   });
 }
 function materialsText(){
   return materialsAll().map(m => {
-    if (m.image) return "素材" + m.src + "（画像・" + m.name + "）";
-    const L = ["素材" + m.src + "（動画・" + m.name + "・" + f1(m.duration) + "秒）" + (m.auto ? "※音と動きの自動解析" : "")];
+    const sd = m.shot ? "・撮影日 " + m.shot : "";
+    if (m.image) return "素材" + m.src + "（画像・" + m.name + sd + "）";
+    const L = ["素材" + m.src + "（動画・" + m.name + "・" + f1(m.duration) + "秒" + sd + "）" + (m.auto ? "※音と動きの自動解析" : "")];
     if (m.scenes && m.scenes.length) L.push("  場面：" + m.scenes.map(x => mmss2(x.start) + "-" + mmss2(x.end) + " " + x.desc).join("／"));
     if (m.peaks && m.peaks.length) L.push("  山場：" + m.peaks.map(x => x.type + " " + mmss2(x.t) + (x.desc ? "（" + x.desc + "）" : "")).join("／"));
     if (m.notes && m.notes.length) L.push("  転・笑いに使える瞬間：" + m.notes.map(x => mmss2(x.t) + " " + x.desc).join("／"));
@@ -3961,7 +4009,7 @@ async function contactSheet(s, k, onP){
   return cv;
 }
 const canvasJpeg = cv => new Promise(res => cv.toBlob(res, "image/jpeg", 0.82));
-async function buildClaudePackage(){
+async function buildClaudePackage(photoMax){
   const files = [], vids = videoSources(), imgs = state.sources.filter(isImg);
   const total = vids.length + imgs.length; let done = 0;
   try {
@@ -3973,7 +4021,7 @@ async function buildClaudePackage(){
     }
     for (const s of imgs) {
       const k = state.sources.indexOf(s) + 1;
-      const b = await (await fetch("data:image/jpeg;base64," + imageB64(s, 1280))).blob(); done++;
+      const b = await (await fetch("data:image/jpeg;base64," + imageB64(s, photoMax || 1280))).blob(); done++;
       files.push(new File([b], "claude_" + (files.length + 1) + "_素材" + k + "_写真.jpg", { type:"image/jpeg" }));
     }
   } finally { freeGrabbers(); }
@@ -3981,6 +4029,116 @@ async function buildClaudePackage(){
   log("Claudeパッケージ: 画像" + files.length + "枚 / 依頼文" + text.length + "文字");
   return { text, files, urls:files.map(f => URL.createObjectURL(f)) };
 }
+/* ---------- 無料で頼む：依頼文と画像を台帳に置く → Claudeの定期タスクが台本を書く → 「届いた台本」に出る（APIは使わない）---------- */
+const myOrders = () => { try { return JSON.parse(localStorage.getItem("frs_orders_mine") || "[]"); } catch (_) { return []; } };
+let ordersAt = 0, ordersTimer = null;
+$("#btnOrder").onclick = async () => {
+  if (!gasReady()) { toast("設定でGASのURLとトークンを入れてください"); return; }
+  const r = await runJob("台本を無料で頼む", async () => {
+    const pk = await buildClaudePackage(1024);
+    Busy.set(0.5, "依頼文と画像（" + pk.files.length + "枚）を送っています");
+    const images = []; for (const f of pk.files) images.push({ name:f.name, data:await blobToB64(f) });
+    pk.urls.forEach(u => URL.revokeObjectURL(u));
+    try { return await gas("orderScript", { theme:(state.make && state.make.theme) || "", text:pk.text, images, sigs:state.sources.map(s => s.sig) }, { timeout:150000 }); }
+    catch (e) { throw clGasErr(e); }
+  });
+  if (!r || !r.id) return;
+  try { localStorage.setItem("frs_orders_mine", JSON.stringify(myOrders().concat([r.id]).slice(-30))); } catch (_) {}
+  log("台本の注文: " + r.id + " / 画像" + r.images + "枚");
+  toast("頼みました。朝7時台か夜19時台に「届いた台本」に出ます", 5000);
+  await loadOrders(true); $("#ordersCard").scrollIntoView({ behavior:"smooth", block:"start" });
+};
+async function loadOrders(silent){
+  if (!gasReady()) return;
+  try { const j = await gas("listOrders", {}); state.orders = j.orders || []; ordersAt = Date.now(); }
+  catch (e) { log("注文の一覧を読めません: " + e.message); if (!silent) toast(/不明な処理/.test(e.message) ? "GASが古いままです（更新を待ってください）" : "注文の一覧を読めませんでした（" + e.message + "）"); }
+  renderOrders();
+}
+function renderOrders(){
+  const card = $("#ordersCard"), box = $("#orderBox"), L = state.orders || []; if (!card) return;
+  card.hidden = !L.length; box.innerHTML = ""; const mine = myOrders();
+  for (const o of L.slice(0, 8)) {
+    const done = o.status === "台本あり", wait = o.status === "依頼中";
+    const row = h("div", { class:"ng" },
+      h("span", { class:"lv " + (done ? "" : "warn") }, done ? "届いた" : o.status),
+      h("div", { style:"flex:1" }, h("div", {}, o.at + "　" + (o.theme || "（テーマなし）") + (mine.includes(o.id) ? "（この端末）" : "")), o.memo ? h("div", { class:"small", style:"white-space:pre-wrap" }, o.memo) : null),
+      done ? h("button", { class:"mini", style:"flex:none", onclick:() => useOrder(o) }, "この台本で作る") : null,
+      wait ? h("button", { class:"mini", style:"flex:none", onclick:async () => { if (!confirm("この注文を取り消しますか？")) return; try { await gas("cancelOrder", { id:o.id }); } catch (e) { toast(e.message); } loadOrders(true); } }, "取り消す") : null);
+    box.append(row);
+  }
+  clearInterval(ordersTimer); ordersTimer = null;
+  if (L.some(o => o.status === "依頼中")) ordersTimer = setInterval(() => { if (!document.hidden && $("#tab-make").classList.contains("on")) loadOrders(true); }, 120000);
+}
+/* 届いた台本の「素材N」を、今入っている素材の番号に直す（頼んだ時の素材の控えと照らす）。足りない素材は名前で知らせる */
+function orderText(o){
+  const sigs = o.sigs || [], miss = [], map = {};
+  sigs.forEach((g, i) => { const s = findBySig(g, sigs); if (s) map[i + 1] = state.sources.indexOf(s) + 1; });
+  const text = String(o.script || "").split("\n").map(line => {
+    if (!/^\s*\d+\s*[｜|]/.test(line)) return line;
+    return line.replace(/素材\s*(\d+)/g, (m0, n) => { n = +n; if (!sigs[n - 1]) return m0; if (!map[n]) { miss.push(sigParts(sigs[n - 1]).name); return m0; } return "素材" + map[n]; });
+  }).join("\n");
+  return { text, miss:[...new Set(miss)] };
+}
+async function useOrder(o){
+  const r = orderText(o);
+  if (r.miss.length) { toast("先に素材を入れてください：" + r.miss.slice(0, 4).join("、") + (r.miss.length > 4 ? " ほか" : ""), 6000); return; }
+  if (state.project && !confirm("今の編集中の動画を、この台本で作り直しますか？")) return;
+  if (o.theme && !state.make.theme) { state.make.theme = o.theme; saveMake(); renderMakeForm(); }
+  $("#clReply").value = r.text; state.pendingAngle = null;
+  await $("#btnClApply").onclick();
+}
+$("#btnOrderReload").onclick = () => loadOrders(false);
+/* ---------- 作り置き：撮る前に見る指示書（Claudeが毎週月曜に台帳へ書く）---------- */
+let stockAt = 0;
+async function loadStock(){
+  if (!gasReady()) return;
+  try { const j = await gas("listStock", {}); state.stock = j.stock || []; stockAt = Date.now(); } catch (e) { log("作り置きを読めません: " + e.message); }
+  renderStock();
+}
+function renderStock(){
+  const card = $("#stockCard"), box = $("#stockBox"), L = state.stock || []; if (!card) return;
+  card.hidden = !L.length; box.innerHTML = "";
+  for (const x of L) {
+    const d = h("details", { class:"sec", style:"margin:0 0 8px" }, h("summary", {}, (x.when ? x.when + "　" : "") + x.theme),
+      h("div", { class:"small", style:"margin-top:8px;font-weight:700" }, "撮る場面"), h("div", { class:"pol" }, x.shots || "（なし）"),
+      x.draft ? h("div", { class:"small", style:"margin-top:8px;font-weight:700" }, "ナレの下書き") : null, x.draft ? h("div", { class:"pol" }, x.draft) : null,
+      h("div", { class:"row" }, h("button", { class:"mini", onclick:() => copyText(x.theme + "\n" + (x.shots || ""), "撮る場面をコピーしました") }, "撮る場面をコピー"),
+        h("button", { class:"mini", onclick:() => { state.make.theme = x.theme; if (!String(state.make.facts || "").trim()) state.make.facts = ("撮る前の計画：\n" + (x.shots || "")).slice(0, 1500); state.clPkg = null; saveMake(); renderMakeForm(); toast("テーマに入れました。素材を追加して、台本を頼んでください", 4000); } }, "このテーマで作る")));
+    box.append(d);
+  }
+}
+/* ---------- AIなしで組む：型カードの骨組みに言葉を当てはめる（その場でできる・素朴）---------- */
+const FILL_CARDS = [["勝手に締まる", "締め・下処理", 0], ["苦手な人に朗報", "締め・下処理", 0], ["一気剥ぎ", "締め・下処理", 0], ["小ワザ解決", "ノウハウ", 0], ["トラブル対処", "ノウハウ", 0], ["買うより作る・塗る", "等身大", 1], ["失敗→次の一投", "等身大", 1], ["正体不明→判明", "結果先出し", 1]];
+(() => { const sel = $("#flCard"); for (const c of FILL_CARDS) sel.append(h("option", { value:c[0] }, c[0] + "（" + c[1] + "）")); })();
+function fillScript(v){
+  const card = FILL_CARDS.find(c => c[0] === v.card) || FILL_CARDS[0], cut = (t, n) => { t = String(t || "").trim(); return t.length > n ? t.slice(0, n) : t; };
+  const tips = String(v.tips || "").split(/[、,，\n]/).map(x => x.trim()).filter(Boolean).slice(0, 3);
+  const sc = [["起", v.hook, cut(v.hook, 14)], ["転", v.do, cut(tips[0] || v.do, 14)]];
+  if (String(v.bad || "").trim()) sc.push(["転", cut(v.bad, 20) + "のは、やりがち", cut("×" + String(v.bad).trim(), 14)]);
+  else if (card[2]) sc.push(["転", "でも、うまくいく？", "うまくいく？"]);
+  if (tips.length >= 2) sc.push(["転", "コツは、" + tips.slice(1).join("と、"), cut(tips[1], 14)]);
+  sc.push(["結", v.result, cut(v.result, 14)]);
+  const vids = state.sources.map((s, i) => ({ s, k:i + 1 })).filter(x => !isImg(x.s)), imgs = state.sources.map((s, i) => ({ s, k:i + 1 })).filter(x => isImg(x.s));
+  const last = String(v.last || "").trim() || "これ、覚えといて"; let t = 0;
+  const lines = sc.map((x, i) => {
+    const nar = String(x[1] || "").trim(), d = clamp(Math.ceil((nar.length * 0.17 + 0.5) * 2) / 2, 2, 5), a = t; t += d; let mat;
+    if (vids.length) { const m = vids.length >= sc.length ? vids[i] : vids[i % vids.length], st = clamp(m.s.dur * (i + 0.5) / sc.length - d / 2, 0, Math.max(0, m.s.dur - d)); mat = "素材" + m.k + " " + mmss2(st) + "-" + mmss2(st + d); }
+    else if (imgs.length) mat = "素材" + imgs[i % imgs.length].k; else mat = "画像：" + (x[2] || "場面" + (i + 1));
+    return (i + 1) + "｜" + x[0] + "｜" + mmss2(a) + "-" + mmss2(t) + "｜" + mat + "｜ナレ：「" + nar + "」｜テロップ：" + x[2] + "｜効果音：" + (i === 0 || i === sc.length - 1 ? "ドン" : "なし") + "｜ズーム：" + (i === sc.length - 1 ? "あり 0.8秒" : "なし") + "｜演出：なし";
+  });
+  const cap = [v.hook, v.do + "。" + (tips.length ? "コツは、" + tips.join("、") + "。" : ""), v.result + "。", "保存しておくと、次の釣行でそのまま使えます。", last].join("\n");
+  const title = cut((state.make.theme || v.hook).replace(/（型：.*?）/, ""), 30);
+  return ["タイトル：" + title, "型：" + card[1], "目的：保存狙い", "尺：" + Math.round(t) + "｜スタイル：" + (state.make.style || "fellows"), "音源（方向・BPM目安）：軽快なアコギ・110前後", "フック：" + cut(v.hook, 12)]
+    .concat(lines, ["ラスト｜問いかけ：" + last, "IGキャプション：" + cap, "IGハッシュタグ（3〜5個）：#釣り #船釣り #釣り好きな人と繋がりたい", "TikTokキャプション：" + v.hook + "。" + v.do + "。" + last,
+      "TikTokハッシュタグ（7個）：#釣り #船釣り #釣り好き #釣りスタグラム #海釣り #釣り初心者 #fishing", "YouTubeタイトル：" + title, "メモ：カード：" + card[0] + "。AIなしで組んだ台本。秒数と素材は目安なので、編集画面で合わせる。"]).join("\n");
+}
+$("#btnFill").onclick = async () => {
+  const v = { card:$("#flCard").value, hook:$("#flHook").value.trim(), do:$("#flDo").value.trim(), tips:$("#flTips").value, bad:$("#flBad").value, result:$("#flResult").value.trim(), last:$("#flLast").value };
+  if (!v.hook || !v.do || !v.result) { toast("最初の一言・やること・結果を入れてください"); return; }
+  if (!state.sources.length) { toast("先に素材を追加してください"); return; }
+  if (state.project && !confirm("今の編集中の動画を、この台本で作り直しますか？")) return;
+  $("#clReply").value = fillScript(v); state.pendingAngle = null; await $("#btnClApply").onclick();
+};
 function renderClaudeCard(){
   const card = $("#claudeCard"); card.hidden = !state.sources.length || !(state.materials.length || state.sources.some(s => s.ai || isImg(s)));
   const pk = state.clPkg; $("#clPkg").hidden = !pk;
@@ -5096,7 +5254,7 @@ function showTab(name){
   if (name !== "edit") PV.pause();
   if (name === "ana") { renderAnaMode(); renderAna(); }
   if (name === "gen") renderGenForm();
-  if (name === "make") renderMakeForm();
+  if (name === "make") { renderMakeForm(); if (Date.now() - ordersAt > 60e3) loadOrders(true); if (Date.now() - stockAt > 10 * 60e3) loadStock(); }
   if ((name === "make" || name === "exp") && Date.now() - rvAt > 10 * 60e3) loadReviews(true); else if (name === "make" || name === "exp") renderReviews();
   if (name === "src") checkRestore();
   if (name === "edit" && state.project) { setTimeout(() => PV.redraw(), 50); }
@@ -5134,7 +5292,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) PV.pa
   ensureFonts(["あ"]).then(() => PV.redraw());
   if (settings.gasUrl) fetchTrend(true);
   if (gasReady()) { loadPolicy(true); loadAlgo(); loadProducts(true).then(() => renderMakeForm()); if (!settings.sheetUrl) loadSheetUrl(true); }
-  loadReviews(true);
+  loadReviews(true); loadOrders(true); loadStock();
 })();
 </script>
 </body>
