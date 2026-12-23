@@ -217,7 +217,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <input type="text" id="mkProductFree" placeholder="一覧にない商品は正式名称を入力" style="margin-top:6px" hidden>
     <label class="fld">投稿予定日</label><input type="date" id="mkDate">
     <div class="row nw">
-      <div style="flex:1"><label class="fld">尺</label><select id="mkDur"><option value="15">15秒</option><option value="30">30秒</option><option value="60">60秒</option></select></div>
+      <div style="flex:1"><label class="fld">尺</label><select id="mkDur"><option value="15">15秒</option><option value="25">25秒</option><option value="60">60秒</option></select></div>
       <div style="flex:1.4"><label class="fld">スタイル</label><select id="mkStyle"></select></div>
     </div>
   </div>
@@ -346,7 +346,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
       <div class="hooks" id="fHooks"></div>
       <div class="small" style="margin-top:4px">選んだ案が本編（A）。書き出し時に「冒頭違い」を選ぶと、次の案でB版も作ります。</div>
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fSubs"> ナレーションを字幕で出す（キーワードは黄色）</label>
-      <label class="fld">ラストの問いかけ（最後の2.5秒）</label><input type="text" id="fQuestion" placeholder="例：ジグ派？テンヤ派？">
+      <label class="fld">ラストの一言（最後の2.5秒。二択か言い切り）</label><input type="text" id="fQuestion" placeholder="例：ジグ派？テンヤ派？／これ、覚えといて">
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fEndTel"> 最後の1秒に「道具はプロフィールから」を出す（宣伝の回は自動でオン）</label>
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fKoreGa"> 締めに「こ、れ、が。」を出す（最後の1.3秒・1文字ずつ）</label>
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fGrade"> 明るさ補正「昼っぽく」（暗いカットほど明るく・白飛びなし。強さはカットごとに調整）</label>
@@ -589,7 +589,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-22d";
+const BUILD = "2026-12-23a";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -676,7 +676,7 @@ const DEF_SETTINGS = {
   styles:["fellows"], durs:[30], pats:["story","hook"],
   logo:{ enabled:false, pos:"tr", size:0.2, opacity:0.9 },
   gasUrl:"", gasToken:"", policy:"", policyDate:"", extraProducts:"",
-  make:{ theme:"", purpose:"save", product:"", productFree:"", date:"", dur:30, style:"fellows" },
+  make:{ theme:"", purpose:"save", product:"", productFree:"", date:"", dur:25, style:"fellows" },
   look:{ font:"mincho", scheme:"fellows", anim:"slide", c1:"#ffffff", c2:"#000000" },
   claudeModel:"claude-opus-5-6", voice:"Leda", yomi:"バチキソ=ばちきそ\n40g=40グラム\n30g=30グラム", endTel:true
 };
@@ -3441,7 +3441,7 @@ function projectFromScript(sc, origin){
   if (!hooks.length && sc.title) hooks.push(sc.title.slice(0, 16));
   const isPromo = (sc.purpose || mk.purpose) === "promo" || !!productName();
   const finish = { hookOn:hooks.length > 0, hooks, hookSel:0, hookDur:1.8, subs:true, question:String(sc.question || ""), endTel:isPromo, koreGa:false };
-  const p = { id:uid(), style, target:sc.target || mk.dur || 30, pattern:"script", name:sc.title || "作成した台本", clips, telops:[], se:[],
+  const p = { id:uid(), style, target:sc.target || mk.dur || 25, pattern:"script", name:sc.title || "作成した台本", clips, telops:[], se:[],
     audio:{ orig:false, origVol:1, bgm:"", bgmVol:0.25, fade:true }, finish, caption:String(sc.caption || ""), hashtags:(sc.hashtags || []).slice(0, 10),
     tt:{ caption:String(sc.ttCaption || ""), hashtags:(sc.ttHashtags || []).slice(0, 12) }, yt:{ title:String(sc.ytTitle || "") },
     audioNote:String(sc.audio || ""), diag:String(sc.diag || ""), type:String(sc.type || ""),
@@ -3560,7 +3560,7 @@ function buzzScore(p){
   ax.narration = 10 * filled - 2 * tooLong - 3 * ngN;
   // ラストの二択
   const qq = String(F.question || "");
-  ax.question = !qq ? 0 : 5 + (/[？?]/.test(qq) ? 1 : 0) + (/派|どっち|どちら|それとも|[／/]|か[？?].+[？?]|or/i.test(qq) ? 3 : 0) + (qq.length <= 26 ? 1 : 0);
+  ax.question = !qq ? 0 : 5 + (!/[？?]/.test(qq) ? 4 : 1 + (/派|どっち|どちら|それとも|[／/]|か[？?].+[？?]|or/i.test(qq) ? 3 : 0)) + (qq.length <= 26 ? 1 : 0);
   // ハッシュタグ構成
   const ni = (p.hashtags || []).length, nt = (tt.hashtags || []).length;
   ax.hashtags = 10 - (ni < 3 || ni > 5 ? 3 : 0) - (ni === 0 ? 2 : 0) - (nt !== 7 ? 3 : 0) - (nt === 0 ? 2 : 0);
@@ -3607,7 +3607,8 @@ function renderMakeForm(){
   sel.value = mk.product && (mk.product === "__free" || allProducts().some(x => x.name === mk.product)) ? mk.product : "";
   $("#mkProductFree").hidden = sel.value !== "__free"; $("#mkProductFree").value = mk.productFree || "";
   $("#mkDate").value = mk.date || "";
-  $("#mkDur").value = String(mk.dur || 30);
+  if (!mk.dur || mk.dur === 30) mk.dur = 25;   /* 尺は25秒までに変更（2026-12-23）。前に選んだ30秒は25秒に読み替える */
+  $("#mkDur").value = String(mk.dur);
   const ss = $("#mkStyle"); ss.innerHTML = ""; for (const [k, v] of Object.entries(STYLES)) ss.append(h("option", { value:k }, v.name)); ss.value = mk.style || "fellows";
   renderMakeSources(); renderTrend(); renderMatCard(); renderClaudeCard(); renderNext();
 }
@@ -3625,7 +3626,7 @@ const AXES = [
   ["reality", "素材の実在性", "実在", "素材に実際にある場面だけで作れているか（秒数が正しいか）"],
   ["tempo", "テンポ", "テンポ", "冒頭3秒で山場を予告し、中盤で1回展開が変わるか"],
   ["narration", "ナレーション", "ナレ", "短い言い切り・関西弁の等身大・世界観がそろっているか"],
-  ["question", "ラストの二択", "二択", "釣りの経験者が具体的に答えられる二択か"],
+  ["question", "ラストの一言", "ラスト", "釣りの経験者が答えられる二択か、覚えて帰れる言い切りで終わっているか"],
   ["hashtags", "ハッシュタグ構成", "タグ", "IGは3〜5個、TikTokは7個、軸（魚種・釣法・地名・広域・ブランド）の組み合わせ"],
   ["rules", "ルール遵守", "ルール", "禁止ワード・冒頭NG・#PR・正式名称・URLなし"]
 ];
@@ -3636,7 +3637,7 @@ function rulesText(){
     "- 禁止ワード：最強・最高・一切・強烈、およびそれに類する誇張（史上最・究極・完璧など）。具体的な数字・固有名詞・等身大の言葉で語る",
     "- ナレはAIの女性の声が読み上げる。関西弁まじりの話し言葉で、全シーンに入れる。短く言い切る。1シーンのナレは「秒数×6文字」以内。「バチキソ」（めちゃくちゃ釣れた）はOK",
     "- テロップは全角14文字以内。フック（冒頭の大見出し）は全角12文字以内で3案、型を変える（結果先出し／問いかけ／数字）",
-    "- ラストは釣りの経験者が具体的に答えられる二択の問いかけ（例：ジグ派？テンヤ派？）",
+    "- ラストは、今回の条件の「ラストの形」に合わせる。二択なら経験者が具体的に答えられるもの（例：ジグ派？テンヤ派？）、言い切りなら1文（例：これ、覚えといて）。どちらも「ラスト｜問いかけ：」の欄に書く",
     "- 宣伝商品があるときは商品リストの正式名称だけを使う。宣伝のときはIGとTikTokのキャプションの1行目を #PR にする",
     "- キャプション（IG・TikTok）に「道具はプロフィールから」を入れる。URLはどこにも書かない",
     "- IGのハッシュタグは3〜5個（魚種・釣法で2つ、地名1つ、広域1つ、ブランド1つ）。TikTokのハッシュタグはちょうど7個（検索される語を多めに）",
@@ -3688,7 +3689,7 @@ ${materialList()}
 const SCRIPT_FORMAT = `タイトル：〜
 型：結果先出し／ノウハウ／等身大／締め・下処理 のどれか1つ
 目的：宣伝／保存狙い／フォロー狙い
-尺：30｜スタイル：fellows
+尺：25｜スタイル：fellows
 音源（方向・BPM目安）：〜
 フック：A案／B案／C案
 1｜起｜0:00.0-0:03.0｜素材1 0:12.0-0:15.0｜ナレ：「〜」｜テロップ：〜｜効果音：ドン｜ズーム：あり 0.8秒｜演出：なし
@@ -3696,17 +3697,22 @@ const SCRIPT_FORMAT = `タイトル：〜
 3｜転｜0:07.0-0:11.0｜素材2 0:20.0-0:28.0｜ナレ：「〜」｜テロップ：〜｜効果音：シュッ｜ズーム：なし｜演出：早送り ×2／カウンター「4投目」
 4｜結｜0:11.0-0:15.0｜素材1 0:40.0-0:44.0｜ナレ：「〜」｜テロップ：〜｜効果音：ドン｜ズーム：なし｜演出：なし
 （シーンの数だけ続ける）
-ラスト｜問いかけ：〜
+ラスト｜問いかけ：〜（条件の「ラストの形」に合わせた1文）
 IGキャプション：〜（宣伝のときは1行目を #PR）
 IGハッシュタグ（3〜5個）：#〜 #〜
 TikTokキャプション：〜（宣伝のときは1行目を #PR）
 TikTokハッシュタグ（7個）：#〜 #〜
 YouTubeタイトル：〜
 メモ：採用した型と理由・起承転結の流れ・入れたバズ要素（3行以内）`;
+/* ラストの形：言い切りと二択を1日ごとに入れ替えて、どちらがコメント・再生につながるか比べる（投稿予定日、無ければ今日） */
+function lastForm(){
+  const d = /^\d{4}-\d\d-\d\d$/.test(state.make.date || "") ? state.make.date : isoDay(new Date());
+  return Math.round(Date.parse(d + "T00:00:00Z") / 864e5) % 2 ? "二択（「〇〇派？△△派？」）" : "言い切り（「これ、覚えといて」のような1文。質問にしない）";
+}
 function condText(){
   const mk = state.make;
   return ["テーマ：" + (mk.theme || "（素材から判断）"), "目的：" + (PURPOSES[mk.purpose] || "保存狙い"), "宣伝商品（正式名称）：" + (productName() || "なし"),
-    "投稿予定日：" + (mk.date || "未定"), "尺：" + (mk.dur || 30) + "秒まで（セリフのテンポ優先。短くなってよい）",
+    "投稿予定日：" + (mk.date || "未定"), "尺：" + (mk.dur || 25) + "秒まで（セリフのテンポ優先。短くなってよい）", "ラストの形：" + lastForm(),
     "素材：動画" + state.sources.filter(s => !isImg(s)).length + "本・写真" + state.sources.filter(s => isImg(s)).length + "枚", "スタイル：" + ((STYLES[mk.style] || STYLES.fellows).name)].join("\n");
 }
 function claudeText(nImgs){
@@ -3744,11 +3750,11 @@ ${nImgs ? "・コンタクトシート（動画の素材ごとに1枚）：数�
    ・結果先出し：釣れた結果・山場を冒頭で見せ、どうやったかを後で明かす
    ・ノウハウ：コツ・手順を教える。答えとコツは前半で出し切る（隠さない）
    ・等身大：失敗→工夫→逆転の実釣報告
-   ・締め・下処理：締め・血抜き・持ち帰り・下処理。このアカウントで一番伸びる型。尺は15秒（条件の尺が30秒でも15〜20秒でよい。「尺：」に実際の秒数を書く）。1つの動作で結果がすぐ見える形にし、手順は前半ですぐ見せる。転は「やりがちな失敗・間違ったやり方」
-2. 流れは起・転・結が基本。承（状況と悩み）は独立させず、起の中に1文でたたむ（承を書くなら2秒以内）。各シーンの2番目の欄に 起・承・転・結 のどれかを書く。30秒なら目安は 起0〜3秒／転3〜20秒／結20〜30秒（尺が違えば同じ比率で）
-   起：いきなり結果か意外な一言（1秒目で何かが変わる）＋状況を1文
+   ・締め・下処理：締め・血抜き・持ち帰り・下処理。このアカウントで一番伸びる型。尺は25秒まで（「尺：」に実際の秒数を書く）。短くすることより、色や動きが変わる山場を切らずに見せることを優先する。1つの動作で結果がすぐ見える形にし、手順は前半ですぐ見せる。転は「やりがちな失敗・間違ったやり方」
+2. 流れは起・転・結が基本。承（状況と悩み）は独立させず、起の中に1文でたたむ（承を書くなら2秒以内）。各シーンの2番目の欄に 起・承・転・結 のどれかを書く。25秒なら目安は 起0〜3秒／転3〜18秒／結18〜25秒（尺が違えば同じ比率で）
+   起：実写で、困った瞬間か結果をいきなり見せる（1秒目で何かが変わる）＋状況を1文。1シーン目に「画像：」は使わない
    転：展開を変える。失敗→工夫、やりがちな間違い→正解（素材メモの「転・笑いに使える瞬間」にある失敗・アタリ・ボヤキを使う）
-   結：答えと学び→二択の問いかけ→余韻なしで急に終わる
+   結：答えと学び→ラスト（条件の「ラストの形」）→余韻なしで急に終わる
 3. 1本に必ず入れる：冒頭1秒の変化か結論／中盤で1回展開を変える／数字か具体的なコツを3つ以上。結果先出しと等身大は「問いかけで引っ張って答えは後半」と結果直前の溜めも入れる（ノウハウと締め・下処理は答えを後半に隠さない）
    コツ＝見た人が次の釣行でそのまま使える数字か手順（ジグの重さg・ライン号数・巻く速さ・タナ・時間帯・潮・締め方・冷やし方など）。商品の特徴（色・形・付属のパーツ）はコツに数えない。保存狙いの回はコツを3つ以上、それぞれ数字か具体的な動作つきで
    ${promo ? "宣伝の回は、商品を「答えの道具」として1回だけはっきり見せる（商品の特徴を並べる構成にしない）。コツの主役は使い方・釣り方\n   " : ""}締めの「こ、れ、が。」やラストの「道具はプロフィールから」はアプリ側で付けるので、台本には書かない
@@ -3759,7 +3765,7 @@ ${nImgs ? "・コンタクトシート（動画の素材ごとに1枚）：数�
    ・早送り ×2：巻き取りなど単調な区間だけを2倍速で見せる（素材の範囲の長さ＝シーンの秒数×2にする）
    ・ストップ 〇秒「溜めの言葉」：本当の山場の直前で1本に1回まで。そのシーンの〇秒で映像を止め、画面を少し暗くして大きな文字（例：ストップ 1.5秒「結果は…」）。ノウハウと締め・下処理では使わない
    ・「でも…」を画面いっぱいに出す区切りは使わない
-6. 画像は0〜2枚まで。図解か状況イラストがあると伝わるシーンだけ、素材の代わりに「画像：描く内容」を書く（文字なしの絵。文字はアプリが載せる）
+6. 画像は0〜2枚まで（1シーン目には使わない）。図解か状況イラストがあると伝わるシーンだけ、素材の代わりに「画像：描く内容」を書く（文字なしの絵。文字はアプリが載せる）
 7. 各シーンの秒数は素材メモとコンタクトシートの時刻に合わせる。シーンの長さはナレを読み切る長さ（1文字約0.15秒＋0.3秒）が目安で、セリフのあとに無言の時間を作らない（アプリもナレに合わせて詰める）。合計が条件の尺より短くなってよい
 8. 写真の素材は、アプリがゆっくり寄るか引くだけで、ほぼ止まって見える。写真のシーンは1枚4秒以内にし、写真を2枚続けない。今回の条件の「素材」で写真が動画より多いときは、尺を15〜20秒にする（「尺：」に実際の秒数を書く）
 
@@ -4048,7 +4054,7 @@ ${algoText()}
 2. 型は 結果先出し／ノウハウ／等身大／締め・下処理 のどれか。狙いは 保存／送信／フォロー のどれか
    保存＝次の釣行で見返したくなる手順・数字。送信＝釣り仲間に「これ見て」と送りたくなる驚き・あるある・間違えやすい点。フォロー＝人が見える実釣の流れ（失敗→工夫→結果）
 3. 素材メモにある場面だけで作れる案にする。使う場面は素材番号と秒数で書く。締め・処理の映像がない素材で「締め・下処理」は出さない。釣れていない素材で釣果を作らない
-4. 尺は、締め・下処理の案は15〜20秒、それ以外は30秒まで。条件の「素材」で写真が動画より多いときは、型に関係なく3案とも20秒以下にする（写真はほぼ止まって見えるため）
+4. 尺は、どの案も25秒まで。フックで「これで解決！」「おすすめ！」と先に言わない。条件の「素材」で写真が動画より多いときは、型に関係なく3案とも20秒以下にする（写真はほぼ止まって見えるため）
 5. フックは全角12文字以内（記号や句読点も1文字に数える。書いたあと数え直し、超えていたら縮める）。最強・最高・一切・強烈などの誇張と、冒頭の挨拶は使わない
 6. 理由には、「トレンド」「週次方針」「アルゴリズム」「素材」のどれを根拠にしたかを書く。トレンドやメモにない事実を作らない。地名は素材メモかテーマにあるものだけ
 7. ${promo ? "今回は宣伝の回。3案とも、商品を「答えの道具」として1回見せる前提で作る（商品の特徴を並べる案にしない）" : "今回は宣伝の回ではない。商品名は出さない"}
@@ -4129,17 +4135,17 @@ function algoCheck(p){
   const narrAll = scenes.map(x => x.narration).join(""), SEND = /送っ|送ろ|送りた|教えたって|教えてあげ|見せたって|シェア/;
   const NUM = /[0-9０-９]+(?:\.[0-9]+)?\s*(?:g|ｇ|号|m|ｍ|cm|センチ|メーター|メートル|秒|分|回転|回|本|杯|匹|枚|度|℃|時間|mm|kg|倍|か所|ヶ所|箇所|対|割)/g;
   const nums = (scenes.map(x => x.narration + " " + x.telop).join(" ").match(NUM) || []).length;
-  const isShime = /締め/.test(p.type || ""), follow = ((p.meta && p.meta.purpose) || "") === "follow", q2 = String(F.question || "");
+  const follow = ((p.meta && p.meta.purpose) || "") === "follow", q2 = String(F.question || "");
   const tags = (p.hashtags || []).length;
   const R = [
     ["冒頭3秒以内に結果か変化", (durs[0] || 9) <= 3.05 && hooks.length > 0, "1シーン目を3秒以内にして、フックを入れる", { type:"clip", i:0 }],
     ["冒頭に魚種・釣り方の言葉", has((sc0.narration || "") + (sc0.telop || "") + (hooks[F.hookSel || 0] || hooks[0] || ""), kws), "1シーン目のナレかテロップかフックに、魚種か釣り方を入れる", { type:"clip", i:0 }],
-    ["尺（締め・下処理は20秒、ほかは30秒まで）", tot <= (isShime ? 20.5 : 30.5), "今は" + f1(tot) + "秒。シーンを削る", { type:"clip", i:0 }],
+    ["尺（25秒まで）", tot <= 25.5, "今は" + f1(tot) + "秒。シーンを削る", { type:"clip", i:0 }],
     ["1シーン5秒以内", Math.max.apply(null, durs.concat([0])) <= 5.05, "5秒を超えるシーンを短くするか、2つに分ける", { type:"clip", i:Math.max(0, durs.findIndex(d => d > 5.05)) }],
     ["送りたくなる一言", SEND.test(narrAll) || SEND.test(cap), "ナレかIGキャプションに「〇〇釣る友だちに送ったって」を1か所", { type:"cap" }],
     ["キャプションの1文目に魚種・釣り方", has(cap1, kws), "IGキャプションの最初の文（#PRの次）に、魚種と釣り方を入れる", { type:"cap" }],
     ["ハッシュタグ5個以内", tags >= 1 && tags <= 5, "IGのハッシュタグを1〜5個にする（今は" + tags + "個）", { type:"cap" }],
-    ["二択の問いかけ", /[？?]/.test(q2) && /派|どっち|どちら|か[？?]|[？?].*[？?]/.test(q2), "ラストを「A派？B派？」の形にする", { type:"finish" }],
+    ["ラストの一言（二択か言い切り）", !!q2.trim() && (!/[？?]/.test(q2) || /派|どっち|どちら|か[？?]|[？?].*[？?]/.test(q2)), "ラストに「A派？B派？」か、「これ、覚えといて」のような1文を入れる", { type:"finish" }],
     ["数字か手順のコツが3つ以上", nums >= 3 || (follow && nums >= 2) || /コツ\s*(?:は|を)?\s*([3-9３-９])\s*[個つ]/.test(p.diag || ""), "g・号・秒・回数などの数字つきのコツを3つ以上（今は" + nums + "つ）", { type:"clip", i:0 }],
     ["キャプションにURLなし", !/https?:\/\/|amzn|www\./.test(cap + ttCap), "キャプションのURLを消す（リンクはプロフィール・ストーリーズへ）", { type:"cap" }]
   ];
@@ -4595,7 +4601,7 @@ function ngCheck(p){
   if (!String(tt.caption || "").trim()) add("warn", "TikTokのキャプションが空です", { type:"cap", f:"tt" });
   if (!String(yt.title || "").trim()) add("warn", "YouTubeのタイトルが空です", { type:"cap", f:"yt" });
   if (/https?:\/\//.test((p.caption || "") + (tt.caption || "") + (yt.title || ""))) add("warn", "キャプションやタイトルのURLはリンクになりません（「道具はプロフィールから」に）", { type:"cap" });
-  if (!F.question) add("warn", "ラストの問いかけが空です", { type:"finish" });
+  if (!F.question) add("warn", "ラストの一言が空です", { type:"finish" });
   const nImg = p.clips.filter(c => c.imgPrompt).length; if (nImg > 2) add("warn", "画像のシーンが" + nImg + "つ（2枚までがおすすめ）", { type:"clip", i:p.clips.findIndex(c => c.imgPrompt) });
   if (!out.length) add("ok", "問題は見つかりませんでした", null);
   return out;
@@ -4732,7 +4738,7 @@ ${!url && p ? "\n# 台本\n" + scriptText(p) + "\n" : ""}
 # お願い（短く）
 1. 良かった点（数字の根拠つき）
 2. 悪かった点
-3. 次の1本で変えること（フック・構成・ナレ・二択・タグ・音源のどれを、どう変えるか）
+3. 次の1本で変えること（フック・構成・ナレ・ラスト・タグ・音源のどれを、どう変えるか）
 4. 来週の週次方針に入れること（1〜2行）${url ? "\n最後に「診断ログ」タブの最後の行の下に1行追加してください（A列：日時／B列：48h振り返り／C列：" + id + "／D列：要点を1行）。" : ""}`;
 }
 $("#mtPost").onchange = renderMtForms;
@@ -4807,7 +4813,7 @@ YouTube	…
 2. 数字と、下の3項目（各3行以内）で振り返る
 良かった点：数字の根拠つき
 悪かった点：
-次の一手：フック・構成・ナレ・二択・タグ・音源のどれを、どう変えるか
+次の一手：フック・構成・ナレ・ラスト・タグ・音源のどれを、どう変えるか
 
 3. 次の形式だけを返してください（自作アプリに貼り付けます。前置きは不要）
 ${fmt}`;
@@ -4825,7 +4831,7 @@ ${fmt}`;
 「診断ログ」タブの最後の行の下に1行追加：A列 書き込む日時｜B列 振り返り｜C列 ${x.id}｜D列 次の3項目（各3行以内）
 良かった点：数字の根拠つき
 悪かった点：
-次の一手：フック・構成・ナレ・二択・タグ・音源のどれを、どう変えるか
+次の一手：フック・構成・ナレ・ラスト・タグ・音源のどれを、どう変えるか
 
 4. 書き込めたら「書き込みました」とだけ返してください。
 書き込めなかったときは、次の形式だけを返してください（自作アプリに貼り付けて保存します。前置きは不要）
