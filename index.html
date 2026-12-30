@@ -227,9 +227,11 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <input type="text" id="mkProductFree" placeholder="一覧にない商品は正式名称を入力" style="margin-top:6px" hidden>
     <label class="fld">事実メモ（任意）</label><textarea id="mkFacts" rows="3" placeholder="材料・寸法・釣果・日付など。例：ハリス3号を60cm。10/7に15枚"></textarea>
     <div class="small">ここに書いた事実は、台本でそのまま使います。書いていない事実は作りません。</div>
+    <label class="fld">動画の中で紹介する商品（任意・1行に1つ）</label><textarea id="mkProds" rows="3" placeholder="例：AZZURRO／AZ ミニフィッシュキャッチャー／商品ページのURL&#10;HARIMITSU／D-38 イシダイ・サンバソウ 3本&#10;ライター"></textarea>
+    <div class="small">「メーカー／商品名」の形。書いた商品は全部、書いた名前のまま、1つずつ寄って止めて紹介します。4つ以上あるときは、尺を45秒にしてください。</div>
     <label class="fld">投稿予定日</label><input type="date" id="mkDate">
     <div class="row nw">
-      <div style="flex:1"><label class="fld">尺</label><select id="mkDur"><option value="15">15秒</option><option value="25">25秒</option><option value="60">60秒</option></select></div>
+      <div style="flex:1"><label class="fld">尺</label><select id="mkDur"><option value="15">15秒</option><option value="25">25秒</option><option value="45">45秒（全部紹介）</option><option value="60">60秒</option></select></div>
       <div style="flex:1.4"><label class="fld">スタイル</label><select id="mkStyle"></select></div>
     </div>
   </div>
@@ -241,7 +243,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
   <div class="card muse" id="claudeCard" hidden>
     <h2>② Claudeに台本を頼む</h2>
     <button class="primary" id="btnOrder">📮 無料で頼む（あとで届く）</button>
-    <div class="small" id="orderHint" style="margin:6px 2px 10px">料金はかかりません。Claudeが朝7時台と夜19時台に台本を書き、上の「届いた台本」に出します。素材はそのままにしておいてください（閉じても、同じ素材を入れ直せば使えます）。</div>
+    <div class="small" id="orderHint" style="margin:6px 2px 10px">料金はかかりません。Claudeが日・月・木の夜19時台に台本を書き、上の「届いた台本」に出します。急ぐときは、Claudeのチャットに「台本見て」と送ってください。素材はそのままにしておいてください（閉じても、同じ素材を入れ直せば使えます）。</div>
     <details class="sec" id="secPaid"><summary>今すぐ作る（有料・1本 約66円）</summary>
     <div class="t" style="margin-top:8px">まず切り口を3案出し、選んだ1つでClaudeが台本とキャプションを書きます。そのまま編集まで進みます。</div>
     <button class="primary" id="btnAngle">🎯 切り口を3案出す</button>
@@ -258,7 +260,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
     <label class="fld">数字・コツ（3つ。「、」で区切る）</label><input type="text" id="flTips" placeholder="例：ドラグ1回転、輪っかの先まで、張ったまま巻く">
     <label class="fld">やりがちな間違い（任意）</label><input type="text" id="flBad" placeholder="例：そのまま巻く">
     <label class="fld">結果</label><input type="text" id="flResult" placeholder="例：張ったまま巻けば元どおり">
-    <label class="fld">最後の一言（任意）</label><input type="text" id="flLast" placeholder="例：切る派？直す派？（空なら「これ、覚えといて」）">
+    <label class="fld">最後の一言（任意）</label><input type="text" id="flLast" placeholder="例：切らずに直る（空なら「これ、覚えといて」）">
     <div class="row"><button class="primary" id="btnFill">この言葉で組む</button></div>
     </details>
     <details class="sec" id="secClManual" style="margin-top:10px"><summary>手動で頼む（Claudeアプリにコピーして貼る）</summary>
@@ -373,8 +375,8 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
       <div class="hooks" id="fHooks"></div>
       <div class="small" style="margin-top:4px">選んだ案が本編（A）。書き出し時に「冒頭違い」を選ぶと、次の案でB版も作ります。</div>
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fSubs"> ナレーションを字幕で出す（キーワードは黄色）</label>
-      <label class="fld">ラストの一言（最後の2.5秒。二択か言い切り）</label><input type="text" id="fQuestion" placeholder="例：ジグ派？テンヤ派？／これ、覚えといて">
-      <label class="row small" style="margin-top:10px"><input type="checkbox" id="fEndTel"> 最後の1秒に「道具はプロフィールから」を出す（宣伝の回は自動でオン）</label>
+      <label class="fld">ラストの一言（最後の2.5秒。言い切り）</label><input type="text" id="fQuestion" placeholder="例：これ、覚えといて">
+      <label class="row small" style="margin-top:10px"><input type="checkbox" id="fEndTel"> 最後の1秒に「道具はプロフィールから」を出す（動画では誘導しないので、ふだんはオフ）</label>
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fKoreGa"> 締めに「こ、れ、が。」を出す（最後の1.3秒・1文字ずつ）</label>
       <label class="row small" style="margin-top:10px"><input type="checkbox" id="fGrade"> 明るさ補正「昼っぽく」（暗いカットほど明るく・白飛びなし。強さはカットごとに調整）</label>
     </details>
@@ -616,7 +618,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-23b";
+const BUILD = "2026-12-30a";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -934,12 +936,12 @@ async function shotDate(f, isImage){
   }
   return "";
 }
-/* 画像素材：ブラウザでJPEGに変換（HEIC対策・最大2160px） */
+/* 画像素材：ブラウザでJPEGに変換（HEIC対策・最大2880px。商品に寄っても粗くならない大きさ） */
 async function makeImageSource(f, sig){
   const id = "s" + uid();
   const src = URL.createObjectURL(f); const im = new Image(); im.src = src;
   try { await once(im, "load", 15000); } catch (_) { toast(f.name + " は読み込めませんでした"); URL.revokeObjectURL(src); return null; }
-  const r = Math.min(1, 2160 / Math.max(im.naturalWidth, im.naturalHeight));
+  const r = Math.min(1, 2880 / Math.max(im.naturalWidth, im.naturalHeight));
   const w = Math.max(2, Math.round(im.naturalWidth * r / 2) * 2), hh = Math.max(2, Math.round(im.naturalHeight * r / 2) * 2);
   const cv = document.createElement("canvas"); cv.width = w; cv.height = hh; cv.getContext("2d").drawImage(im, 0, 0, w, hh);
   URL.revokeObjectURL(src);
@@ -1900,16 +1902,43 @@ function overlaysFor(p, hookSel){
   if (F.endTel !== false) L.push({ key:"e:end", start:Math.max(0, T - 1.0), end:T + 0.01, draw:(c, W, H) => drawTelop(c, { text:"道具はプロフィールから", preset:"endtel", y:END_Y, size:1 }, W, H) });
   // 演出（シーンごと）
   p.clips.forEach((c, i) => {
-    const d = cdur(c), a0 = S[i];
+    const d = cdur(c), a0 = S[i], foc = fxOf(c, "focus"), card = fxOf(c, "card");
     for (const f of (c.fx || [])) {
+      if (f.type === "card" && String(f.text || "").trim()) L.push({ key:"fk:" + c.id + ":" + f.text, start:a0 + (foc ? 0.2 : 0.03), end:a0 + d, draw:(cx, W, H) => drawCard(cx, f.text, W, H) });
+      if (f.type === "tag" && String(f.text || "").trim()) L.push({ key:"fg:" + c.id + ":" + f.text + ":" + (card ? card.text : ""), start:a0 + (foc ? 0.2 : 0.03), end:a0 + d, draw:(cx, W, H) => drawTag(cx, f.text, W, H, card ? card.text : null) });
       if (f.type === "counter" && String(f.text || "").trim()) L.push(A({ key:"fc:" + c.id + ":" + f.text, start:a0 + 0.05, end:a0 + d, draw:(cx, W, H, ap) => drawTelop(cx, { text:f.text, preset:"fx-counter", y:0.135, size:1 }, W, H, ap, "pop") }, "pop"));
       if (f.type === "divider" && String(f.text || "").trim()) L.push(A({ key:"fd:" + c.id + ":" + f.text, start:a0, end:a0 + Math.min(d, 0.95), draw:(cx, W, H, ap) => drawTelop(cx, { text:f.text, preset:"fx-divider", y:0.5, size:1 }, W, H, ap, "zoom") }, "zoom"));
       if (f.type === "stop") { const at = clamp(+f.at || 0, 0, Math.max(0, d - 0.3)); L.push(A({ key:"fs:" + c.id + ":" + (f.text || "") + ":" + at, start:a0 + at, end:a0 + d, draw:(cx, W, H, ap) => drawStop(cx, f.text, W, H, ap) }, "pop")); }
-      if (f.type === "circle") { const at = clamp(+f.at || 0, 0, Math.max(0, d - 0.3)); L.push({ key:"fo:" + c.id + ":" + circlePt(f).map(v => v.toFixed(3)).join(",") + ":" + (f.sz || 1) + ":" + at, start:a0 + at, end:Math.min(a0 + d, a0 + at + 1.8), anim:"draw", aDur:0.4, draw:(cx, W, H, ap) => drawCircle(cx, f, W, H, ap) }); }
+      if (f.type === "circle" && foc && f.px == null) {   // 寄って止めるシーンの丸は、寄った先の商品を囲む
+        const V = focusView(srcById(c.srcId), foc), f2 = { px:V.cu, py:V.cv, sz:f.sz || 1.6 }, at = clamp(Math.max(+f.at || 0, FOC_T), 0, Math.max(0, d - 0.3));
+        L.push({ key:"fo:" + c.id + ":F" + [V.cu, V.cv, f2.sz, at].map(v => v.toFixed(3)).join(","), start:a0 + at, end:a0 + d, anim:"draw", aDur:0.4, draw:(cx, W, H, ap) => drawCircle(cx, f2, W, H, ap) });
+      } else if (f.type === "circle") { const at = clamp(+f.at || 0, 0, Math.max(0, d - 0.3)); L.push({ key:"fo:" + c.id + ":" + circlePt(f).map(v => v.toFixed(3)).join(",") + ":" + (f.sz || 1) + ":" + at, start:a0 + at, end:Math.min(a0 + d, a0 + at + 1.8), anim:"draw", aDur:0.4, draw:(cx, W, H, ap) => drawCircle(cx, f, W, H, ap) }); }
       if (f.type === "fast" && spd(c) > 1) L.push({ key:"ff:" + c.id + ":" + spd(c), start:a0, end:a0 + d, draw:(cx, W, H) => drawFastBadge(cx, spd(c), W, H) });
     }
   });
   return L;
+}
+/* 商品札：上に「メーカー／商品名／一言」の3段。戻り値は描いた範囲（bottom＝札の下端） */
+const cardFont = px => "900 " + Math.round(px) + "px " + FONT_STACK.gothic;
+function fitPx(c, t, px, maxW){ c.font = cardFont(px); const w = c.measureText(t).width; return w > maxW ? Math.max(px * 0.45, px * maxW / w) : px; }
+function cardBox(text, W, H){ const P = cardParts(text), K = W / 1080; return { P, K, y:H * CARD_TOP, h:(P.maker ? 54 : 0) * K + 96 * K + (P.note ? 62 : 0) * K + 44 * K }; }
+function drawCard(c, text, W, H){
+  const { P, K, y, h:bh } = cardBox(text, W, H), x = 60 * K, w = W - 120 * K, cx = W / 2; let yy = y + 22 * K;
+  c.save(); c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = "rgba(255,255,255,0.94)"; roundRect(c, x, y, w, bh, 32 * K); c.fill();
+  if (P.maker) { c.font = cardFont(fitPx(c, P.maker, 38 * K, w - 80 * K)); c.fillStyle = "#102c5c"; c.fillText(P.maker, cx, yy + 27 * K); yy += 54 * K; }
+  c.font = cardFont(fitPx(c, P.name, 68 * K, w - 70 * K)); c.fillStyle = "#141414"; c.fillText(P.name, cx, yy + 48 * K); yy += 96 * K;
+  if (P.note) { c.font = cardFont(fitPx(c, P.note, 44 * K, w - 80 * K)); c.fillStyle = "#5a5a5a"; c.fillText(P.note, cx, yy + 31 * K); }
+  c.restore();
+  return { x:Math.floor(x), y:Math.floor(y), w:Math.ceil(w), h:Math.ceil(bh) };
+}
+/* タグ：商品札の下（札が無ければテロップの下）に、紺の丸い札 */
+function drawTag(c, text, W, H, cardText){
+  const K = W / 1080, y = cardText != null ? (b => b.y + b.h + 20 * K)(cardBox(cardText, W, H)) : H * 0.315, bh = 80 * K;
+  c.save(); c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = cardFont(fitPx(c, text, 45 * K, W * 0.8)); const w = c.measureText(text).width + 66 * K, x = (W - w) / 2;
+  c.fillStyle = "#102c5c"; roundRect(c, x, y, w, bh, bh / 2); c.fill(); c.fillStyle = "#fff"; c.fillText(text, W / 2, y + bh / 2); c.restore();
+  return { x:Math.floor(x - 2), y:Math.floor(y - 2), w:Math.ceil(w + 4), h:Math.ceil(bh + 4) };
 }
 /* 締め「こ、れ、が。」：3つの文字が1つずつ弾んで出る */
 function drawKoreGa(c, W, H, ap){
@@ -2222,13 +2251,36 @@ function fitClips(clips, T, cutMin, cutMax){
   }
 }
 /* 演出：ストップ／丸囲み／カウンター／早送り／区切り（シーンごと・シーン内の秒数で持つ） */
-const FX_JA = { stop:"ストップ＋溜め", circle:"丸囲み・矢印", counter:"カウンター", fast:"早送り", divider:"区切りテロップ" };
+const FX_JA = { focus:"寄って止める（商品の紹介）", card:"商品札（メーカー／商品名／一言）", tag:"タグ（#の札）", stop:"ストップ＋溜め", circle:"丸囲み・矢印", counter:"カウンター", fast:"早送り", divider:"区切りテロップ" };
 const POS9 = { "左上":[0.27, 0.30], "上":[0.5, 0.30], "右上":[0.73, 0.30], "左":[0.27, 0.50], "中央":[0.5, 0.50], "右":[0.73, 0.50], "左下":[0.27, 0.68], "下":[0.5, 0.68], "右下":[0.73, 0.68] };
 const circlePt = f => (f && f.px != null && f.py != null) ? [clamp(+f.px, 0.05, 0.95), clamp(+f.py, 0.05, 0.95)] : (POS9[(f && f.pos) || "中央"] || POS9["中央"]);
 const nearPos9 = (x, y) => Object.entries(POS9).reduce((b, [k, v]) => { const dd = Math.hypot(v[0] - x, (v[1] - y) * 1.6); return dd < b[1] ? [k, dd] : b; }, ["中央", 9])[0];
 const fxOf = (c, type) => (c.fx || []).find(x => x.type === type) || null;
-function spd(c){ const f = fxOf(c, "fast"); return f && !fxOf(c, "stop") ? clamp(+f.speed || 2, 1.25, 4) : 1; }
+function spd(c){ const f = fxOf(c, "fast"); return f && !frz(c) ? clamp(+f.speed || 2, 1.25, 4) : 1; }
 const cdur = c => (c.out - c.in) / spd(c);
+/* 途中で画が止まるシーン（ストップ／寄って止める）。長さが素材の残りより長くてもよい */
+const frz = c => fxOf(c, "stop") || fxOf(c, "focus");
+const AZ_TAG = "#アズーロでええやん";
+/* 寄って止める：f.px・f.py＝素材の画面全体（切り抜く前）での位置 0〜1、f.z＝倍率。最初の0.5秒で寄って、あとは静止 */
+const FOC_T = 0.5;
+function focusView(s, f){
+  const sw = (s && s.w) || 9, sh = (s && s.h) || 16, AR = 9 / 16;
+  const fx = clamp(f.px == null ? 0.5 : +f.px, 0, 1), fy = clamp(f.py == null ? 0.5 : +f.py, 0, 1), Z = clamp(+f.z || 2.6, 1.05, 6);
+  const bw = sw / sh > AR ? AR * sh / sw : 1, bh = sw / sh > AR ? 1 : (sw / AR) / sh;   // 寄る前に見せる9:16の範囲
+  const bx = clamp(fx - bw / 2, 0, 1 - bw), by = clamp(fy - bh / 2, 0, 1 - bh);
+  const u = (fx - bx) / bw, v = (fy - by) / bh, m = 1 - 1 / Z;
+  const X = clamp(u - 0.5 / Z, 0, m), Y = clamp(v - 0.5 / Z, 0, m);
+  return { Z, bx, by, bw, bh, ox:bw < 0.999 ? bx / (1 - bw) : 0.5, oy:bh < 0.999 ? by / (1 - bh) : 0.5, kx:X / m, ky:Y / m, cu:(u - X) * Z, cv:(v - Y) * Z };
+}
+const focusZ = (Z, rel) => 1 + (Z - 1) * (1 - Math.pow(1 - clamp(rel / FOC_T, 0, 1), 3));
+function drawFocus(c, img, W, H, s, f, rel, full){
+  const V = focusView(s, f), z = full ? 1 : focusZ(V.Z, rel), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const w = V.bw / z, hh = V.bh / z, x = V.bx + V.kx * (V.bw - w), y = V.by + V.ky * (V.bh - hh);
+  c.drawImage(img, x * iw, y * ih, w * iw, hh * ih, 0, 0, W, H);
+}
+/* 商品札の中身。3つ＝メーカー／商品名／一言、2つ＝商品名／一言、1つ＝商品名 */
+function cardParts(t){ const a = String(t || "").split(/[／/]/).map(x => x.trim()); return a.length >= 3 ? { maker:a[0], name:a[1], note:a.slice(2).join("／") } : a.length === 2 ? { maker:"", name:a[0], note:a[1] } : { maker:"", name:a[0] || "", note:"" }; }
+const CARD_TOP = 0.117;
 function starts(p){ const a = []; let t = 0; for (const c of p.clips) { a.push(t); t += cdur(c); } return a; }
 function totalOf(p){ return p.clips.reduce((a, c) => a + cdur(c), 0); }
 /* シーンの長さを変えたあと、テロップ・効果音をそのシーンに付いたまま動かす（before = 変更前の starts と長さ） */
@@ -2410,7 +2462,7 @@ function normProject(p){
     if (!Array.isArray(c.fx)) c.fx = [];
     if (c.beat == null) c.beat = "";
   }
-  if (!p.finish) p.finish = { hookOn:false, hooks:[], hookSel:0, hookDur:1.8, subs:true, question:"", endTel:settings.endTel !== false };
+  if (!p.finish) p.finish = { hookOn:false, hooks:[], hookSel:0, hookDur:1.8, subs:true, question:"", endTel:false };
   if (p.finish.grade == null) p.finish.grade = true;
   if (!p.audio) p.audio = { orig:false, origVol:1, bgm:"", bgmVol:0.25, fade:true };
   if (p.caption == null) p.caption = "";
@@ -2442,7 +2494,7 @@ function projChanged(structural){
     const s = srcById(c.srcId);
     if (!s) { c.in = 0; c.out = q(Math.max(0.5, c.out)); continue; }
     const k = spd(c);
-    c.in = q(clamp(c.in, 0, Math.max(0, s.dur - 0.2))); c.out = clamp(c.out, c.in + k / FPS, s.dur - 0.02);
+    c.in = q(clamp(c.in, 0, Math.max(0, s.dur - 0.2))); c.out = clamp(c.out, c.in + k / FPS, frz(c) ? c.in + 30 : s.dur - 0.02);
     c.out = +(c.in + Math.max(1 / FPS, q((c.out - c.in) / k)) * k).toFixed(4);   // シーンの長さをフレーム単位に揃える
   }
   if (structural) { renderClips(); renderTels(); renderAudio(); renderFinish(); renderNext(); }
@@ -2526,7 +2578,7 @@ function renderClips(){
     const setIn = v => { if (!s || isImg(s)) return; c.in = clamp(v, 0, c.out - 0.2); projChanged(true); PV.seek(starts(p)[i]); };
     const setOut = v => {
       if (!s || isImg(s)) c.out = q(clamp(v, c.in + 0.3, c.in + 30));
-      else c.out = clamp(v, c.in + 0.2, s.dur - 0.02);
+      else c.out = clamp(v, c.in + 0.2, frz(c) ? c.in + 30 : s.dur - 0.02);
       projChanged(true); PV.seek(Math.max(0, starts(p)[i] + (c.out - c.in) - 0.3));
     };
     const srcSel = h("select", { onchange:e => {
@@ -2582,13 +2634,25 @@ function pickCircle(c, f, i){
   const st = document.querySelector(".stage"); if (st) { st.classList.add("picking"); st.scrollIntoView({ behavior:"smooth", block:"center" }); }
   toast("プレビューの、丸で囲みたい所をタップしてください");
 }
+/* 寄って止める：寄る前の全体の画を出して、商品をタップしてもらう */
+const picking = c => !!(circlePick && circlePick.f.type === "focus" && circlePick.c === c);
+function pickFocus(c, f, i){
+  circlePick = { c, f, i };
+  PV.pause && PV.pause(); PV.seek(starts(state.project)[i] + 0.01);
+  const st = document.querySelector(".stage"); if (st) { st.classList.add("picking"); st.scrollIntoView({ behavior:"smooth", block:"center" }); }
+  toast("プレビューの、紹介する商品をタップしてください");
+}
 document.addEventListener("click", e => {
   if (!circlePick) return;
   const st = document.querySelector(".stage"); if (!st) return;
-  if (!st.contains(e.target)) { if (!e.target.closest || !e.target.closest(".fx")) { circlePick = null; st.classList.remove("picking"); } return; }
+  if (!st.contains(e.target)) { if (!e.target.closest || !e.target.closest(".fx")) { circlePick = null; st.classList.remove("picking"); PV.redraw(); } return; }
   e.preventDefault(); e.stopPropagation();
   const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   const { f, i, c } = circlePick; circlePick = null; st.classList.remove("picking");
+  if (f.type === "focus") {
+    const V = focusView(srcById(c.srcId), f); f.px = +clamp(V.bx + x * V.bw, 0, 1).toFixed(3); f.py = +clamp(V.by + y * V.bh, 0, 1).toFixed(3);
+    projChanged(true); PV.seek(starts(state.project)[i] + Math.min(1, Math.max(0, cdur(c) - 0.05))); toast("ここに寄って止めます"); return;
+  }
   f.px = +clamp(x, 0.05, 0.95).toFixed(3); f.py = +clamp(y, 0.05, 0.95).toFixed(3); f.pos = nearPos9(f.px, f.py);
   projChanged(true); PV.seek(starts(state.project)[i] + clamp((+f.at || 0) + 0.6, 0, Math.max(0, cdur(c) - 0.05)));
   toast("ここに置きました");
@@ -2603,6 +2667,15 @@ function fxEditor(c, i){
     const d = cdur(c);
     if (f.type === "stop" || f.type === "circle") rows.push(h("div", { class:"row nw" }, h("span", { class:"lbl" }, "位置"), numCtl(+f.at || 0, 0.1, v => { f.at = +clamp(v, 0, Math.max(0, d - 0.3)).toFixed(2); ch(); }, f1), h("span", { class:"small" }, "秒（シーン内）")));
     if (f.type === "stop" || f.type === "counter" || f.type === "divider") rows.push(h("input", { type:"text", value:f.text || "", placeholder:f.type === "stop" ? "結果は…" : f.type === "counter" ? "4投目" : "でも…", onchange:e => { f.text = e.target.value; ch(); } }));
+    if (f.type === "card") rows.push(h("input", { type:"text", value:f.text || "", placeholder:"メーカー／商品名／一言", onchange:e => { f.text = e.target.value; ch(); } }));
+    if (f.type === "tag") rows.push(h("input", { type:"text", value:f.text || "", placeholder:AZ_TAG, onchange:e => { f.text = e.target.value; ch(); } }));
+    if (f.type === "focus") {
+      rows.push(h("div", { class:"row" }, h("button", { class:"mini", onclick:() => pickFocus(c, f, i) }, "📍 商品をタップして決める" + (f.px == null ? "（まだ決めていません）" : ""))));
+      const sel = h("select", { onchange:e => { f.z = +e.target.value; ch(); } }), zs = [[1.6, "弱"], [2.6, "中"], [3.6, "強"], [4.8, "かなり強"]], z0 = +f.z || 2.6;
+      if (!zs.some(x => x[0] === z0)) zs.unshift([z0, f1(z0) + "倍"]);
+      zs.forEach(([v, t]) => sel.append(h("option", { value:String(v) }, t))); sel.value = String(z0);
+      rows.push(h("div", { class:"row nw" }, h("span", { class:"lbl" }, "寄り"), sel));
+    }
     if (f.type === "circle") {
       const sel = h("select", { onchange:e => { f.pos = e.target.value; delete f.px; delete f.py; ch(); } }); Object.keys(POS9).forEach(k2 => sel.append(h("option", { value:k2 }, k2))); sel.value = f.pos || "中央";
       if (f.px != null) { sel.prepend(h("option", { value:"" }, "タップした位置")); sel.value = ""; }
@@ -2620,11 +2693,14 @@ function fxEditor(c, i){
     if ((t === "fast" || t === "stop") && (!s || isImg(s))) { toast("画像のシーンには使えません"); return; }
     if (c.fx.some(f => f.type === t)) { toast("このシーンにはもう入っています"); return; }
     const f = { type:t };
+    if (t === "focus") { f.z = 2.6; c.fx = c.fx.filter(x => x.type !== "fast" && x.type !== "stop"); if (c.zoom) c.zoom.on = false; c.fx.push(f); ch(); pickFocus(c, f, i); return; }
+    if (t === "card") f.text = "メーカー／商品名／一言";
+    if (t === "tag") f.text = AZ_TAG;
     if (t === "stop") { f.at = +(d * 0.55).toFixed(2); f.text = "結果は…"; c.fx = c.fx.filter(x => x.type !== "fast"); }
     if (t === "circle") { f.at = +(d * 0.3).toFixed(2); f.pos = "中央"; }
     if (t === "counter") f.text = (i + 1) + "投目";
     if (t === "divider") f.text = "でも…";
-    if (t === "fast") { if (fxOf(c, "stop")) { toast("ストップと早送りは同じシーンに入れられません"); return; } const before = snapScenes(state.project); f.speed = 2; c.fx.push(f); c.out = +Math.min(s.dur - 0.02, c.in + (c.out - c.in) * 2).toFixed(4); projChanged(false); retime(state.project, before); ch(); return; }
+    if (t === "fast") { if (frz(c)) { toast("ストップ・寄って止めると、早送りは同じシーンに入れられません"); return; } const before = snapScenes(state.project); f.speed = 2; c.fx.push(f); c.out = +Math.min(s.dur - 0.02, c.in + (c.out - c.in) * 2).toFixed(4); projChanged(false); retime(state.project, before); ch(); return; }
     c.fx.push(f); ch();
   } });
   add.append(h("option", { value:"" }, "＋ 演出を足す"));
@@ -2646,7 +2722,7 @@ $("#pvSplit").onclick = () => {
   const at = c.in + (t - S[i]);
   if (at - c.in < 0.2 || c.out - at < 0.2) { toast("つなぎ目に近すぎます"); return; }
   if (isImg(srcById(c.srcId)) || !c.srcId) { toast("画像のカットは分割できません"); return; }
-  if (spd(c) !== 1 || fxOf(c, "stop")) { toast("早送り・ストップのシーンは分割できません"); return; }
+  if (spd(c) !== 1 || frz(c)) { toast("早送り・ストップ・寄って止めるシーンは分割できません"); return; }
   const c2 = Object.assign(deep(c), { id:uid(), in:at, teaser:false, narr:{ text:"" }, zoom:{ on:false, at:0.3 }, fx:[] }); c.out = at;
   p.clips.splice(i + 1, 0, c2); selClip = i + 1; projChanged(true); toast("分割しました");
 };
@@ -2782,7 +2858,7 @@ const PV = {
     if (Math.abs(this.v.currentTime - time) < 0.02 && this.v.readyState >= 2) return;
     try { this.v.currentTime = time; await once(this.v, "seeked", 3000); } catch (_) {}
   },
-  vtime(c, rel){ const st = fxOf(c, "stop"); if (st) rel = Math.min(rel, Math.max(0, +st.at || 0)); return c.in + rel * spd(c); },
+  vtime(c, rel){ const st = frz(c); if (st) rel = Math.min(rel, Math.max(0, +st.at || 0)); return c.in + rel * spd(c); },
   async seek(t){
     if (!this.p || !this.p.clips.length) return;
     t = clamp(t, 0, Math.max(0, this.T - 0.001));
@@ -2792,7 +2868,7 @@ const PV = {
     if (s && !isImg(s)) await this.seekVideo(this.vtime(c, t - this.S[i]));
     this.redraw();
   },
-  stopAt(c){ const st = fxOf(c, "stop"); return st ? Math.max(0, +st.at || 0) : null; },
+  stopAt(c){ const st = frz(c); return st ? Math.max(0, +st.at || 0) : null; },
   ensureAudio(){
     if (!this.actx) {
       try {
@@ -2912,7 +2988,8 @@ const PV = {
       drawTelop(c, { text:"画像待ち\n" + (clip.imgPrompt || "").slice(0, 40), preset:"caption", y:0.5, size:0.8 }, W, H);
       this.v.style.transform = "";
     } else if (isImg(s)) {
-      drawKenBurns(c, gradedImage(s, clipGrade(this.p, clip)), W, H, rel / Math.max(0.1, d), photoMove(this.p, i));
+      const foc = fxOf(clip, "focus"), gi = gradedImage(s, clipGrade(this.p, clip));
+      if (foc) drawFocus(c, gi, W, H, s, foc, rel, picking(clip)); else drawKenBurns(c, gi, W, H, rel / Math.max(0.1, d), photoMove(this.p, i));
       this.v.style.transform = ""; this.v.style.filter = "";
     } else {
       let lum = clipLum(clip);
@@ -2921,7 +2998,9 @@ const PV = {
       }
       this.v.style.filter = gradeCSS(clipGrade(this.p, clip), lum);
       const sa = this.stopAt(clip), z = zoomAt(clip, sa != null ? Math.min(rel, sa) : rel);
-      this.v.style.transform = z > 1.001 ? "scale(" + z.toFixed(3) + ")" : "";
+      const foc = fxOf(clip, "focus");
+      if (foc) { const V = focusView(s, foc); this.v.style.objectPosition = (V.ox * 100).toFixed(2) + "% " + (V.oy * 100).toFixed(2) + "%"; this.v.style.transformOrigin = (V.kx * 100).toFixed(2) + "% " + (V.ky * 100).toFixed(2) + "%"; this.v.style.transform = "scale(" + (picking(clip) ? 1 : focusZ(V.Z, rel)).toFixed(3) + ")"; }
+      else { this.v.style.objectPosition = ""; this.v.style.transformOrigin = ""; this.v.style.transform = z > 1.001 ? "scale(" + z.toFixed(3) + ")" : ""; }
     }
     const F = this.p.finish || {};
     for (const o of overlaysFor(this.p, F.hookOn ? F.hookSel : -1)) if (this.t >= o.start && this.t < o.end) o.draw(c, W, H, o.aDur ? clamp((this.t - o.start) / o.aDur, 0, 1) : 1);
@@ -3015,15 +3094,17 @@ async function renderProject(p, qKey, prog, opt){
     const nF = Math.max(1, Math.round(d * FPS));
     const args = ["-hide_banner"];
     const img = isImg(s);
-    const sp = spd(c), stopFx = fxOf(c, "stop"), sa = stopFx ? clamp(+stopFx.at || 0, 0, Math.max(0, d - 1 / FPS)) : null;
-    if (img) args.push("-loop", "1", "-framerate", String(FPS), "-t", (d + 0.2).toFixed(3), "-i", "/in/" + s.ffName);
+    const sp = spd(c), stopFx = fxOf(c, "focus") ? null : fxOf(c, "stop"), sa = stopFx ? clamp(+stopFx.at || 0, 0, Math.max(0, d - 1 / FPS)) : null;
+    const foc = fxOf(c, "focus");
+    if (foc) { if (!img) args.push("-ss", c.in.toFixed(3), "-t", "0.5"); args.push("-i", "/in/" + s.ffName); }   // 寄って止める：最初の1コマだけ使う
+    else if (img) args.push("-loop", "1", "-framerate", String(FPS), "-t", (d + 0.2).toFixed(3), "-i", "/in/" + s.ffName);
     else {
       if (Q.fastDecode) args.push("-skip_loop_filter", "all");
       const srcLen = sa != null ? Math.max(1 / FPS, sa) + 0.04 : d * sp + 0.1;   // ストップ：止める位置までだけ読む（残りは最後のコマを複製）
       args.push("-ss", c.in.toFixed(3), "-t", srcLen.toFixed(3), "-i", "/in/" + s.ffName);
     }
     let nIn = 1;
-    const useA = !img && p.audio.orig && s.hasAudio;
+    const useA = !img && !fxOf(c, "focus") && p.audio.orig && s.hasAudio;
     let aSrc = "0:a:0";
     if (aname && !useA) { args.push("-f", "lavfi", "-t", (d + 0.1).toFixed(3), "-i", "anullsrc=r=48000:cl=stereo"); aSrc = nIn + ":a"; nIn++; }
     const ins = [];
@@ -3036,7 +3117,12 @@ async function renderProject(p, qKey, prog, opt){
     let f = "[0:v:0]scale=" + W + ":" + H + ":force_original_aspect_ratio=increase,crop=" + W + ":" + H + ",setsar=1";
     const gp = clipGrade(p, c);
     if (gp) f += "," + gradeFilter(gp, img);
-    if (img) { const m = photoMove(p, i); f += "," + ZOOMPAN(W, H, m.dir < 0 ? (1 + KB_Z) + "-" + KB_Z + "*on/" + nF : "1+" + KB_Z + "*on/" + nF, m.cx, m.cy); }
+    if (foc) {
+      const V = focusView(s, foc), W2 = W * 2, H2 = H * 2;
+      f = "[0:v:0]trim=end_frame=1,setpts=0,scale=" + W2 + ":" + H2 + ":force_original_aspect_ratio=increase:flags=lanczos,crop=" + W2 + ":" + H2 + ":(iw-ow)*" + V.ox.toFixed(4) + ":(ih-oh)*" + V.oy.toFixed(4) + ",setsar=1" + (gp ? "," + gradeFilter(gp, img) : "");
+      f += "," + ZOOMPAN(W, H, "1+" + (V.Z - 1).toFixed(4) + "*(1-pow(1-min(1,on/" + (FPS * FOC_T) + "),3))", V.kx, V.ky).replace(":d=1:", ":d=" + (nF + 2) + ":");
+    }
+    else if (img) { const m = photoMove(p, i); f += "," + ZOOMPAN(W, H, m.dir < 0 ? (1 + KB_Z) + "-" + KB_Z + "*on/" + nF : "1+" + KB_Z + "*on/" + nF, m.cx, m.cy); }
     else {
       if (sp > 1) f += ",setpts=(PTS-STARTPTS)/" + sp;
       f += ",fps=" + FPS;
@@ -3361,8 +3447,12 @@ function parseFx(s){
     const q2 = (it.match(/[「『]([^」』]*)[」』]/) || [])[1];
     const num = (it.replace(/[「『][^」』]*[」』]/g, "").match(/(\d+(?:\.\d+)?)\s*秒/) || [])[1];
     if (/^(なし|無し|-|ー|－)$/.test(it)) continue;
+    const bare = it.replace(/[「『][^」』]*[」』]/g, ""), pc = bare.match(/(\d+(?:\.\d+)?)\s*[%％][^\d]*(\d+(?:\.\d+)?)\s*[%％]/);
+    if (/^(?:商品)?(?:札|カード)/.test(it)) { if (q2) out.push({ type:"card", text:q2.trim() }); continue; }
+    if (/^タグ/.test(it)) { const t = (q2 || it.replace(/^タグ\s*[:：]?/, "")).trim(); if (t) out.push({ type:"tag", text:t }); continue; }
+    if (/寄って止め|寄せて止め|寄り止め/.test(bare)) { const z = bare.match(/(\d+(?:\.\d+)?)\s*倍/); const f = { type:"focus", z:z ? clamp(+z[1], 1.2, 6) : 2.6 }; if (pc) { f.px = clamp(+pc[1] / 100, 0, 1); f.py = clamp(+pc[2] / 100, 0, 1); } out.push(f); continue; }
     if (/ストップ|止め|溜め/.test(it)) out.push({ type:"stop", at:num != null ? +num : null, text:q2 != null ? q2 : "結果は…" });
-    else if (/丸囲み|丸|矢印/.test(it)) { const pos = (it.match(/左上|右上|左下|右下|真ん中|中央|上|下|左|右/) || ["中央"])[0].replace("真ん中", "中央"); out.push({ type:"circle", at:num != null ? +num : null, pos }); }
+    else if (/丸囲み|丸|矢印/.test(it)) { const pos = (it.match(/左上|右上|左下|右下|真ん中|中央|上|下|左|右/) || ["中央"])[0].replace("真ん中", "中央"); const f = { type:"circle", at:num != null ? +num : null, pos }; if (pc) { f.px = clamp(+pc[1] / 100, 0.05, 0.95); f.py = clamp(+pc[2] / 100, 0.05, 0.95); } out.push(f); }
     else if (/カウンター|カウント/.test(it)) { if (q2) out.push({ type:"counter", text:q2 }); }
     else if (/早送り|倍速/.test(it)) { const m = it.match(/[×xX＊*]\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*倍/); out.push({ type:"fast", speed:m ? +(m[1] || m[2]) : 2 }); }
     else if (/区切り/.test(it)) { if (q2) out.push({ type:"divider", text:q2 }); }
@@ -3370,8 +3460,9 @@ function parseFx(s){
   return out;
 }
 function fxText(fx){
-  return (fx || []).map(f => f.type === "stop" ? "ストップ " + f1(+f.at || 0) + "秒「" + (f.text || "") + "」" :
-    f.type === "circle" ? "丸囲み " + f1(+f.at || 0) + "秒 " + (f.pos || "中央") : f.type === "counter" ? "カウンター「" + (f.text || "") + "」" :
+  const P = v => Math.round(v * 1000) / 10 + "%";
+  return (fx || []).map(f => f.type === "focus" ? "寄って止める" + (f.px != null ? " 横" + P(f.px) + " 縦" + P(f.py) : "") + " " + f1(+f.z || 2.6) + "倍" : f.type === "card" ? "商品札「" + (f.text || "") + "」" : f.type === "tag" ? "タグ「" + (f.text || "") + "」" : f.type === "stop" ? "ストップ " + f1(+f.at || 0) + "秒「" + (f.text || "") + "」" :
+    f.type === "circle" ? "丸囲み " + f1(+f.at || 0) + "秒 " + (f.px != null ? "横" + P(f.px) + " 縦" + P(f.py) : (f.pos || "中央")) : f.type === "counter" ? "カウンター「" + (f.text || "") + "」" :
     f.type === "fast" ? "早送り ×" + (Math.round((+f.speed || 2) * 10) / 10) : f.type === "divider" ? "区切り「" + (f.text || "") + "」" : "").filter(Boolean).join("／") || "なし";
 }
 function parseSceneLine(L){
@@ -3461,7 +3552,8 @@ function projectFromScript(sc, origin){
     let dur = q(clamp(+x.dur || ((+x.end || 0) - (+x.start || 0)) || 2, 0.5, 20));
     const src = x.src >= 1 ? state.sources[x.src - 1] : null;
     const fx = (x.fx || []).map(f => Object.assign({}, f));
-    const fast = fx.find(f => f.type === "fast"), stop = fx.find(f => f.type === "stop");
+    const fast = fx.find(f => f.type === "fast"), foc = fx.find(f => f.type === "focus"), stop = foc || fx.find(f => f.type === "stop"), card = fx.find(f => f.type === "card");
+    if (card && /AZZURRO|アズーロ/.test(card.text) && !fx.some(f => f.type === "tag")) fx.push({ type:"tag", text:AZ_TAG });   // AZZURROの商品には自動でタグを付ける
     const sp = fast && !stop ? clamp(+fast.speed || 2, 1.25, 4) : 1;
     let cin = 0, sid = null, srcLen = dur * sp;
     if (src) {
@@ -3475,26 +3567,26 @@ function projectFromScript(sc, origin){
       }
     }
     for (const f of fx) if ((f.type === "stop" || f.type === "circle") && (f.at == null || !isFinite(+f.at))) f.at = +(dur * (f.type === "stop" ? 0.55 : 0.3)).toFixed(2);
+    if (foc) for (let k = fx.length - 1; k >= 0; k--) if (fx[k].type === "stop" || fx[k].type === "fast") fx.splice(k, 1);
     for (const f of fx) if (f.at != null) f.at = clamp(+f.at, 0, Math.max(0, dur - 0.3));
     if (fast) fast.speed = sp > 1 ? sp : (+fast.speed || 2);
     const zAt = x.zoomAt != null ? clamp(+x.zoomAt, 0, dur) : +(dur * 0.35).toFixed(2);
     clips.push({ id:uid(), srcId:sid, in:q(cin), out:+(q(cin) + dur * sp).toFixed(4), hlType:"", hlScore:0, hlT:null, desc:x.telop || x.narration || "", teaser:false, beat:x.beat || "", fx,
-      narr:{ text:String(x.narration || "") }, zoom:{ on:!!x.zoom, at:zAt }, imgPrompt:(x.image && x.image !== "（素材の指定なし）") ? x.image : (src ? "" : (x.image || "")) });
+      narr:{ text:String(x.narration || "") }, zoom:{ on:!!x.zoom && !foc, at:zAt }, imgPrompt:(x.image && x.image !== "（素材の指定なし）") ? x.image : (src ? "" : (x.image || "")) });
     T += dur;
   }
   const hooks = (sc.hooks || []).map(x => String(x || "").trim()).filter(Boolean).slice(0, 3);
   if (!hooks.length && sc.title) hooks.push(sc.title.slice(0, 16));
-  const isPromo = (sc.purpose || mk.purpose) === "promo" || !!productName();
-  const finish = { hookOn:hooks.length > 0, hooks, hookSel:0, hookDur:1.8, subs:true, question:String(sc.question || ""), endTel:isPromo, koreGa:false };
+  const finish = { hookOn:hooks.length > 0, hooks, hookSel:0, hookDur:1.8, subs:true, question:String(sc.question || ""), endTel:false, koreGa:false };
   const p = { id:uid(), style, target:sc.target || mk.dur || 25, pattern:"script", name:sc.title || "作成した台本", clips, telops:[], se:[],
     audio:{ orig:false, origVol:1, bgm:"", bgmVol:0.25, fade:true }, finish, caption:String(sc.caption || ""), hashtags:(sc.hashtags || []).slice(0, 10),
     tt:{ caption:String(sc.ttCaption || ""), hashtags:(sc.ttHashtags || []).slice(0, 12) }, yt:{ title:String(sc.ytTitle || "") },
     audioNote:String(sc.audio || ""), diag:String(sc.diag || ""), type:String(sc.type || ""),
-    meta:{ theme:mk.theme, purpose:sc.purpose || mk.purpose, product:productName(), date:mk.date }, origin:origin || "claude" };
+    meta:{ prods:String(mk.prods || ""), long:mk.dur > 25, theme:mk.theme, purpose:sc.purpose || mk.purpose, product:productName(), date:mk.date }, origin:origin || "claude" };
   const S = starts(p);
   sc.scenes.forEach((x, i) => {
     const c = clips[i], d = cdur(c);
-    if (x.telop) {
+    if (x.telop && !fxOf(c, "card")) {   // 商品札があるシーンは、札が文字の代わり
       let a = S[i] + 0.1; if (finish.hookOn && a < finish.hookDur) a = finish.hookDur;
       const b = S[i] + d - 0.1;
       if (b - a >= 0.4) p.telops.push({ id:uid(), text:x.telop, start:+a.toFixed(2), end:+b.toFixed(2), preset:st.telop.hl, y:SCENE_TEL_Y, size:st.size.hl });
@@ -3651,7 +3743,7 @@ function renderMakeForm(){
   sel.append(h("option", { value:"__free" }, "一覧にない（手入力）"));
   sel.value = mk.product && (mk.product === "__free" || allProducts().some(x => x.name === mk.product)) ? mk.product : "";
   $("#mkProductFree").hidden = sel.value !== "__free"; $("#mkProductFree").value = mk.productFree || "";
-  $("#mkDate").value = mk.date || ""; $("#mkFacts").value = mk.facts || "";
+  $("#mkDate").value = mk.date || ""; $("#mkFacts").value = mk.facts || ""; $("#mkProds").value = mk.prods || "";
   if (!mk.dur || mk.dur === 30) mk.dur = 25;   /* 尺は25秒までに変更（2026-12-23）。前に選んだ30秒は25秒に読み替える */
   $("#mkDur").value = String(mk.dur);
   const ss = $("#mkStyle"); ss.innerHTML = ""; for (const [k, v] of Object.entries(STYLES)) ss.append(h("option", { value:k }, v.name)); ss.value = mk.style || "fellows";
@@ -3663,6 +3755,15 @@ $("#mkProduct").onchange = e => { state.make.product = e.target.value; $("#mkPro
 $("#mkProductFree").oninput = e => { state.make.productFree = e.target.value; saveMake(); };
 $("#mkDate").onchange = e => { state.make.date = e.target.value; saveMake(); };
 $("#mkFacts").oninput = e => { state.make.facts = e.target.value.slice(0, 1500); state.clPkg = null; saveMake(); };
+$("#mkProds").oninput = e => { state.make.prods = e.target.value.slice(0, 2000); state.clPkg = null; saveMake(); };
+/* 紹介する商品：1行に1つ。URLは名前から外す。「メーカー／商品名」か、名前だけ */
+function prodRows(text){
+  return String(text || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const url = (l.match(/https?:\/\/\S+/) || [""])[0], a = l.replace(/https?:\/\/\S+/g, "").split(/[／/]/).map(x => x.trim().replace(/^[・\-]\s*/, "")).filter(Boolean);
+    return a.length ? { maker:a.length > 1 ? a[0] : "", name:a.length > 1 ? a[1] : a[0], url } : null;
+  }).filter(Boolean);
+}
+const flat = x => String(x || "").normalize("NFKC").replace(/[\s・]/g, "").toLowerCase();
 $("#mkDur").onchange = e => { state.make.dur = +e.target.value; saveMake(); };
 $("#mkStyle").onchange = e => { state.make.style = e.target.value; saveMake(); };
 
@@ -3672,7 +3773,7 @@ const AXES = [
   ["reality", "素材の実在性", "実在", "素材に実際にある場面だけで作れているか（秒数が正しいか）"],
   ["tempo", "テンポ", "テンポ", "冒頭3秒で山場を予告し、中盤で1回展開が変わるか"],
   ["narration", "ナレーション", "ナレ", "短い言い切り・関西弁の等身大・世界観がそろっているか"],
-  ["question", "ラストの一言", "ラスト", "釣りの経験者が答えられる二択か、覚えて帰れる言い切りで終わっているか"],
+  ["question", "ラストの一言", "ラスト", "覚えて帰れる言い切りで終わっているか（質問で終わらない）"],
   ["hashtags", "ハッシュタグ構成", "タグ", "IGは3〜5個、TikTokは7個、軸（魚種・釣法・地名・広域・ブランド）の組み合わせ"],
   ["rules", "ルール遵守", "ルール", "禁止ワード・冒頭NG・#PR・正式名称・URLなし"]
 ];
@@ -3683,9 +3784,10 @@ function rulesText(){
     "- 禁止ワード：最強・最高・一切・強烈、およびそれに類する誇張（史上最・究極・完璧など）。具体的な数字・固有名詞・等身大の言葉で語る",
     "- ナレはAIの女性の声が読み上げる。関西弁まじりの話し言葉で、全シーンに入れる。短く言い切る。1シーンのナレは「秒数×6文字」以内。「バチキソ」（めちゃくちゃ釣れた）はOK",
     "- テロップは全角14文字以内。フック（冒頭の大見出し）は全角12文字以内で3案、型を変える（結果先出し／問いかけ／数字）",
-    "- ラストは、今回の条件の「ラストの形」に合わせる。二択なら経験者が具体的に答えられるもの（例：ジグ派？テンヤ派？）、言い切りなら1文（例：これ、覚えといて）。どちらも「ラスト｜問いかけ：」の欄に書く",
+    "- ラストは、今回の条件の「ラストの形」に合わせる（ふだんは言い切りの1文。例：これ、覚えといて）。「ラスト｜問いかけ：」の欄に書く",
     "- 宣伝商品があるときは商品リストの正式名称だけを使う。宣伝のときはIGとTikTokのキャプションの1行目を #PR にする",
-    "- キャプション（IG・TikTok）に「道具はプロフィールから」を入れる。URLはどこにも書かない",
+    "- 動画でもキャプションでも、プロフィールやAmazonへの誘導はしない（「道具はプロフィールから」は書かない）。URLはどこにも書かない",
+    "- AZZURRO（アズーロ）の商品：正式名称に「AZ」が付くものは略さない（例：AZ ミニフィッシュキャッチャー）。通称（ゴミ箱・ハリ外しなど）で呼ばない。IG・TikTokのキャプションの最後とハッシュタグに「#アズーロでええやん」を入れ、公式アンバサダーであることを書く",
     "- IGのハッシュタグは3〜5個（魚種・釣法で2つ、地名1つ、広域1つ、ブランド1つ）。TikTokのハッシュタグはちょうど7個（検索される語を多めに）",
     "- YouTubeタイトルは全角30文字以内。魚種・釣法・地名のうち2つ以上を入れる",
     "- 音源は「方向（例：明るいアコギ）・BPM目安」を書く（BGMは投稿時に各アプリで付ける）",
@@ -3741,7 +3843,8 @@ const SCRIPT_FORMAT = `タイトル：〜
 1｜起｜0:00.0-0:03.0｜素材1 0:12.0-0:15.0｜ナレ：「〜」｜テロップ：〜｜効果音：ドン｜ズーム：あり 0.8秒｜演出：なし
 2｜転｜0:03.0-0:07.0｜画像：〜（チャッピーで作る図解・文字なし）｜ナレ：「〜」｜テロップ：〜｜効果音：なし｜ズーム：なし｜演出：丸囲み 1.0秒 右下
 3｜転｜0:07.0-0:11.0｜素材2 0:20.0-0:28.0｜ナレ：「〜」｜テロップ：〜｜効果音：シュッ｜ズーム：なし｜演出：早送り ×2／カウンター「4投目」
-4｜結｜0:11.0-0:15.0｜素材1 0:40.0-0:44.0｜ナレ：「〜」｜テロップ：〜｜効果音：ドン｜ズーム：なし｜演出：なし
+4｜転｜0:11.0-0:14.0｜素材3｜ナレ：「〜」｜テロップ：〜｜効果音：ポン｜ズーム：なし｜演出：寄って止める 横70% 縦64% 2.6倍／商品札「メーカー／商品名／一言」（商品を紹介するシーンだけ）
+5｜結｜0:14.0-0:18.0｜素材1 0:40.0-0:44.0｜ナレ：「〜」｜テロップ：〜｜効果音：ドン｜ズーム：なし｜演出：なし
 （シーンの数だけ続ける）
 ラスト｜問いかけ：〜（条件の「ラストの形」に合わせた1文）
 IGキャプション：〜（宣伝のときは1行目を #PR）
@@ -3749,17 +3852,17 @@ IGハッシュタグ（3〜5個）：#〜 #〜
 TikTokキャプション：〜（宣伝のときは1行目を #PR）
 TikTokハッシュタグ（7個）：#〜 #〜
 YouTubeタイトル：〜
-メモ：採用した型と理由・起承転結の流れ・入れたバズ要素（3行以内）`;
-/* ラストの形：言い切りと二択を1日ごとに入れ替えて、どちらがコメント・再生につながるか比べる（投稿予定日、無ければ今日） */
+メモ：表紙コピー：〇〇｜切り口：①〜④と困りごとの1文｜カード：〇〇｜骨組み：#番号（借りた所）（続けて、型の理由・入れたバズ要素・撮り足しを3行以内）`;
+/* ラストの形：いつも言い切り（当たった過去16本に二択は0本）。テーマか事実メモに「二択で」とある時だけ二択 */
 function lastForm(){
-  const d = /^\d{4}-\d\d-\d\d$/.test(state.make.date || "") ? state.make.date : isoDay(new Date());
-  return Math.round(Date.parse(d + "T00:00:00Z") / 864e5) % 2 ? "二択（「〇〇派？△△派？」）" : "言い切り（「これ、覚えといて」のような1文。質問にしない）";
+  return /二択で/.test((state.make.theme || "") + (state.make.facts || "")) ? "二択（「〇〇派？△△派？」）" : "言い切り（「これ、覚えといて」のような1文。質問にしない）";
 }
 function condText(){
   const mk = state.make;
-  return ["テーマ：" + (mk.theme || "（素材から判断）"), "目的：" + (PURPOSES[mk.purpose] || "保存狙い"), "宣伝商品（正式名称）：" + (productName() || "なし"),
-    "投稿予定日：" + (mk.date || "未定"), "尺：" + (mk.dur || 25) + "秒まで（セリフのテンポ優先。短くなってよい）", "ラストの形：" + lastForm(),
+  return ["テーマ：" + (mk.theme || "（素材から判断）"), "目的：" + (PURPOSES[mk.purpose] || "保存狙い"), "宣伝商品（正式名称）：" + (productName() || (prodRows(mk.prods).length ? "下の「紹介する商品」のとおり" : "なし")),
+    "投稿予定日：" + (mk.date || "未定"), "尺：" + (mk.dur || 25) + "秒まで（セリフのテンポ優先。短くなってよい" + (mk.dur > 25 ? "。今回は25秒を超えてよい" : "") + "）", "ラストの形：" + lastForm(),
     "素材：動画" + state.sources.filter(s => !isImg(s)).length + "本・写真" + state.sources.filter(s => isImg(s)).length + "枚", "スタイル：" + ((STYLES[mk.style] || STYLES.fellows).name)]
+    .concat(prodRows(mk.prods).length ? ["紹介する商品（" + prodRows(mk.prods).length + "個。全部紹介する。1つも抜かさない・まとめない・名前はこのとおり）：\n" + prodRows(mk.prods).map(x => "・" + (x.maker ? x.maker + "／" : "") + x.name + (x.url ? "　" + x.url : "")).join("\n")] : [])
     .concat(String(mk.facts || "").trim() ? ["事実メモ（本人が書いた事実。台本でそのまま使う。ここと素材メモに無い事実は作らない）：\n" + String(mk.facts).trim()] : []).join("\n");
 }
 function claudeText(nImgs){
@@ -3804,18 +3907,23 @@ ${nImgs ? "・コンタクトシート（動画の素材ごとに1枚）：数�
    結：答えと学び→ラスト（条件の「ラストの形」）→余韻なしで急に終わる
 3. 1本に必ず入れる：冒頭1秒の変化か結論／中盤で1回展開を変える／数字か具体的なコツを3つ以上。結果先出しと等身大は「問いかけで引っ張って答えは後半」と結果直前の溜めも入れる（ノウハウと締め・下処理は答えを後半に隠さない）
    コツ＝見た人が次の釣行でそのまま使える数字か手順（ジグの重さg・ライン号数・巻く速さ・タナ・時間帯・潮・締め方・冷やし方など）。商品の特徴（色・形・付属のパーツ）はコツに数えない。保存狙いの回はコツを3つ以上、それぞれ数字か具体的な動作つきで
-   ${promo ? "宣伝の回は、商品を「答えの道具」として1回だけはっきり見せる（商品の特徴を並べる構成にしない）。コツの主役は使い方・釣り方\n   " : ""}締めの「こ、れ、が。」やラストの「道具はプロフィールから」はアプリ側で付けるので、台本には書かない
+   ${promo ? "宣伝の回は、商品を「答えの道具」としてはっきり見せる（「紹介する商品」が無い回は1回だけ。商品の特徴を並べる構成にしない）。コツの主役は使い方・釣り方\n   " : ""}締めの「こ、れ、が。」はアプリ側で付けるので、台本には書かない
 4. ${promo ? "今回は宣伝の回なので、笑いどころは入れない" : "笑いどころは軽く1か所まで（関西弁のツッコミ・自虐。例：「また乗らんのかい」）"}
 5. 演出は次の4つから、素材に合うものを2〜3個だけ選ぶ（毎回全部は使わない）。視聴者は35〜64歳の経験者なので、煽りより「情報の札」と「ここ見て」が効く。シーン行の「演出：」に書く。使わないシーンは「演出：なし」
-   ・丸囲み 〇秒 位置：〇秒から赤丸と矢印で指す。位置は 左上／上／右上／左／中央／右／左下／下／右下（コンタクトシートで確認）。優先して使う
+   ・丸囲み 〇秒 位置：〇秒から赤丸と矢印で指す。位置は 左上／上／右上／左／中央／右／左下／下／右下（コンタクトシートで確認）。細かく指すときは「丸囲み 1.0秒 横72% 縦41%」。優先して使う
    ・カウンター「4投目」：そのシーンの間、上に札を出す。優先して使う
    ・早送り ×2：巻き取りなど単調な区間だけを2倍速で見せる（素材の範囲の長さ＝シーンの秒数×2にする）
    ・ストップ 〇秒「溜めの言葉」：本当の山場の直前で1本に1回まで。そのシーンの〇秒で映像を止め、画面を少し暗くして大きな文字（例：ストップ 1.5秒「結果は…」）。ノウハウと締め・下処理では使わない
    ・「でも…」を画面いっぱいに出す区切りは使わない
+   ・次の3つは、商品を紹介するシーン用。上の「2〜3個」には数えない
+   　寄って止める 横〇% 縦〇% 〇倍：全体の画から0.5秒でその商品に寄って、止める。横・縦は、素材の画面全体（左上が0%・右下が100%）での商品の真ん中の位置。添付の写真かコンタクトシートを見て決める。倍率は、小さい物3〜4倍、手のひらくらいの物2〜3倍、長い物1.5倍
+   　商品札「メーカー／商品名／一言」：上に3段の札を出す（このシーンのテロップの代わり）。メーカーが無い物は「商品名／一言」。一言は、その商品で何ができるか（15文字まで）
+   　タグ「#アズーロでええやん」：札の下に出す（AZZURROの商品には、書かなくてもアプリが付ける）
 6. 画像は0〜2枚まで（1シーン目には使わない）。図解か状況イラストがあると伝わるシーンだけ、素材の代わりに「画像：描く内容」を書く（文字なしの絵。文字はアプリが載せる）
 7. 各シーンの秒数は素材メモとコンタクトシートの時刻に合わせる。シーンの長さはナレを読み切る長さ（1文字約0.15秒＋0.3秒）が目安で、セリフのあとに無言の時間を作らない（アプリもナレに合わせて詰める）。合計が条件の尺より短くなってよい
-8. 写真の素材は、アプリがゆっくり寄るか引くだけで、ほぼ止まって見える。写真のシーンは1枚4秒以内にし、写真を2枚続けない。今回の条件の「素材」で写真が動画より多いときは、尺を15〜20秒にする（「尺：」に実際の秒数を書く）
-
+8. 写真の素材は、アプリがゆっくり寄るか引くだけで、ほぼ止まって見える。写真のシーンは1枚4秒以内にし、写真を2枚続けない（商品を寄って止めて紹介するシーンは、続けてよい）。今回の条件の「素材」で写真が動画より多いときは、尺を15〜20秒にする（「尺：」に実際の秒数を書く。紹介する商品がある回は除く）
+${prodRows(state.make.prods).length ? `9. 今回は「紹介する商品」が${prodRows(state.make.prods).length}個ある。商品1つにつき1シーンで、全部紹介する。そのシーンの演出は「寄って止める 横〇% 縦〇% 〇倍／商品札「メーカー／商品名／一言」」にする。商品の並びだけにせず、最初の3〜4シーンで困りごと→謎か間違い→答えの道具（いちばん見せたい商品を実際に使っている画）まで進めてから、残りを紹介する
+` : ""}
 # ルール（厳守）
 ${rulesText()}
 
@@ -4428,6 +4536,9 @@ $("#btnClApply").onclick = async () => {
   openProject(p); renderNext();
   $("#nextCard").scrollIntoView({ behavior:"smooth", block:"start" });
   if (nImg > 2) toast("画像のシーンが" + nImg + "つあります（2枚までがおすすめ）", 4000);
+  const ck = scriptCheck(state.project), er = ck.filter(x => x.lv === "err");
+  if (ck.length) log("台本の点検:\n" + ck.map(x => (x.lv === "err" ? "NG " : "注意 ") + x.msg).join("\n"));
+  if (er.length) toast("台本の点検：" + er[0].msg + (er.length > 1 ? " ほか" + (er.length - 1) + "件（書き出しタブの点検で見られます）" : ""), 7000);
   if (aiReady() && p.clips.some(c => String(c.narr.text || "").trim())) await makeNarration(null);
 };
 $("#btnGoEdit").onclick = () => showTab("edit");
@@ -4486,7 +4597,7 @@ function yomiApply(t){
   for (const ln of String(settings.yomi || "").split("\n")) { const i = ln.indexOf("="); if (i > 0) { const a = ln.slice(0, i).trim(), b = ln.slice(i + 1).trim(); if (a) t = t.split(a).join(b); } }
   return t;
 }
-const ttsText = t => yomiApply(String(t || "").replace(/[「」『』"“”]/g, "").replace(/\s+/g, " ").trim());
+const ttsText = t => yomiApply(String(t || "").replace(/AZZURRO/g, "アズーロ").replace(/AZ(?=[\s　]*[ァ-ヶ])[\s　]*/g, "エーゼット ").replace(/[「」『』"“”]/g, "").replace(/\s+/g, " ").trim());
 /* WAV（またはL16）→ モノラルのFloat32 */
 function pcmFrom(bytes, mime){
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -4601,6 +4712,7 @@ function fitScenesToNarr(p){
       const stop = fxOf(c, "stop"), ci = fxOf(c, "circle");
       let nd = Math.max(want, 1.0);
       if (stop) nd = Math.max(nd, (+stop.at || 0) + 1.2);
+      if (fxOf(c, "focus")) nd = Math.max(nd, 1.8);   // 寄って止めた画を読む時間
       if (nd >= d - 0.1) return;
       if (ci && (+ci.at || 0) > nd - 1.0) ci.at = +Math.max(0, nd - 1.2).toFixed(2);
       if (c.zoom && c.zoom.on && +c.zoom.at > nd - 0.3) c.zoom.at = +Math.max(0, nd * 0.35).toFixed(2);
@@ -4608,7 +4720,7 @@ function fitScenesToNarr(p){
       return;
     }
     const s = srcById(c.srcId), sp = spd(c);
-    if (!s || isImg(s) || fxOf(c, "stop")) { c.out = +(c.in + want * sp).toFixed(4); changed++; return; }
+    if (!s || isImg(s) || frz(c)) { c.out = +(c.in + want * sp).toFixed(4); changed++; return; }
     const need = want * sp; let out = c.in + need;
     if (out > s.dur - 0.02) { c.in = Math.max(0, c.in - (out - (s.dur - 0.02))); out = Math.min(s.dur - 0.02, c.in + need); }
     c.out = +out.toFixed(4); changed++;
@@ -4720,7 +4832,7 @@ $("#recDel").onclick = async () => { await deleteNarration(state.project.clips[R
 $("#recFit").onclick = () => {
   const p = state.project, c = p.clips[REC.i], nr = NARR.get(c.id); if (!nr) return;
   const before = snapScenes(p), s = srcById(c.srcId), want = q(nr.dur + 0.2), sp = spd(c);
-  if (!s || isImg(s) || fxOf(c, "stop")) c.out = +(c.in + want * sp).toFixed(4);
+  if (!s || isImg(s) || frz(c)) c.out = +(c.in + want * sp).toFixed(4);
   else { const nd = Math.min(want, (s.dur - 0.02 - c.in) / sp); c.out = +(c.in + nd * sp).toFixed(4); if (nd < want - 0.05) toast("素材の長さが足りないため" + f1(nd) + "秒までにしました"); }
   projChanged(false); retime(p, before); projChanged(true); renderRec();
 };
@@ -4758,10 +4870,39 @@ function ngCheck(p){
   if (nt !== 7) add("warn", "TikTokのハッシュタグが" + nt + "個（7個にしてください）", { type:"cap", f:"tt" });
   if (!String(tt.caption || "").trim()) add("warn", "TikTokのキャプションが空です", { type:"cap", f:"tt" });
   if (!String(yt.title || "").trim()) add("warn", "YouTubeのタイトルが空です", { type:"cap", f:"yt" });
-  if (/https?:\/\//.test((p.caption || "") + (tt.caption || "") + (yt.title || ""))) add("warn", "キャプションやタイトルのURLはリンクになりません（「道具はプロフィールから」に）", { type:"cap" });
+  if (/https?:\/\//.test((p.caption || "") + (tt.caption || "") + (yt.title || ""))) add("warn", "キャプションやタイトルのURLはリンクになりません（消してください）", { type:"cap" });
   if (!F.question) add("warn", "ラストの一言が空です", { type:"finish" });
+  scriptCheck(p).forEach(x => add(x.lv, x.msg, x.jump));
   const nImg = p.clips.filter(c => c.imgPrompt).length; if (nImg > 2) add("warn", "画像のシーンが" + nImg + "つ（2枚までがおすすめ）", { type:"clip", i:p.clips.findIndex(c => c.imgPrompt) });
   if (!out.length) add("ok", "問題は見つかりませんでした", null);
+  return out;
+}
+/* 台本の中身の点検（商品の抜け・AZ・通称・タグ・寄る位置・バズの骨組み・尺）。Claudeの点検（buzz.py）と同じ考え方 */
+const AZ_NAMES = ["ミニフィッシュキャッチャー", "フックリリーサー", "アルミフィッシュグリップ", "シリコンダストボックス"];
+function scriptCheck(p){
+  const out = [], add = (lv, msg, jump) => out.push({ lv, msg, jump }), F = p.finish || {}, tt = p.tt || {}, diag = String(p.diag || "");
+  const narr = p.clips.map(c => String((c.narr && c.narr.text) || "")), cards = p.clips.map(c => (fxOf(c, "card") || {}).text || "");
+  const body = narr.join("\n") + "\n" + cards.join("\n") + "\n" + p.telops.map(t => t.text).join("\n"), all = body + "\n" + (p.caption || ""), fb = flat(body);
+  for (const x of prodRows(p.meta && p.meta.prods)) if (!fb.includes(flat(x.name))) add("err", "紹介する商品「" + x.name + "」が動画に入っていません（名前が違うか、抜けています）", { type:"clip", i:0 });
+  const names = AZ_NAMES.concat(prodRows(p.meta && p.meta.prods).filter(x => /^AZ/.test(x.name)).map(x => x.name.replace(/^AZ[\s　]*/, "")));
+  for (const n of new Set(names)) { let k = -1; while ((k = all.indexOf(n, k + 1)) >= 0) if (!/(AZ[\s　]*|アズーロの)$/.test(all.slice(Math.max(0, k - 6), k))) { add("warn", "「" + n + "」の頭に「AZ」がありません", { type:"clip", i:0 }); break; } }
+  narr.forEach((t, i) => { for (const w of ["ゴミ箱", "ハリ外し", "針外し"]) if (t.includes(w)) add("warn", "#" + (i + 1) + " のナレが商品を「" + w + "」と呼んでいます（商品名で）", { type:"clip", i }); });
+  if (/AZZURRO|アズーロ/.test(all) || AZ_NAMES.some(n => all.includes(n))) {
+    if (!(p.hashtags || []).includes(AZ_TAG)) add("warn", "IGのハッシュタグに " + AZ_TAG + " がありません", { type:"cap" });
+    if (!(tt.hashtags || []).includes(AZ_TAG)) add("warn", "TikTokのハッシュタグに " + AZ_TAG + " がありません", { type:"cap", f:"tt" });
+    if (!/アンバサダー/.test(p.caption || "")) add("warn", "IGキャプションに、アズーロの公式アンバサダーの表記がありません", { type:"cap" });
+  }
+  p.clips.forEach((c, i) => {
+    const f = fxOf(c, "focus"), k = fxOf(c, "card");
+    if (f && f.px == null) add("err", "#" + (i + 1) + " の寄る商品の位置が決まっていません（「📍 商品をタップして決める」）", { type:"clip", i });
+    if (k && !f) add("warn", "#" + (i + 1) + " は商品札だけです（「寄って止める」を足すと商品が大きく見えます）", { type:"clip", i });
+  });
+  if (p.origin === "claude") {
+    if (!/骨組み[:：]\s*(#\d+|合うものなし)/.test(diag)) add("warn", /骨組み[:：]\s*読めず/.test(diag) ? "伸びた動画の骨組みを読めずに書いた台本です" : "Claudeのメモに「骨組み：#番号」がありません（伸びた動画を参考にしたか分かりません）", null);
+    if (!/切り口[:：]/.test(diag)) add("warn", "Claudeのメモに「切り口：」がありません", null);
+  }
+  if (/[？?]\s*$|派\s*$/.test(F.question || "")) add("warn", "ラストが質問で終わっています（当たった過去16本は、全部質問以外）", { type:"finish" });
+  const T = totalOf(p); if (T > 25.5) add("warn", "全体が" + f1(T) + "秒です（25秒まで。" + (p.meta && p.meta.long ? "全部紹介の回なのでこのままでよい" : "超えてよいのは商品を全部紹介する回だけ") + "）", null);
   return out;
 }
 function renderNg(list){
