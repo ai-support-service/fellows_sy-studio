@@ -618,7 +618,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-30a";
+const BUILD = "2026-12-30b";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -3582,7 +3582,7 @@ function projectFromScript(sc, origin){
     audio:{ orig:false, origVol:1, bgm:"", bgmVol:0.25, fade:true }, finish, caption:String(sc.caption || ""), hashtags:(sc.hashtags || []).slice(0, 10),
     tt:{ caption:String(sc.ttCaption || ""), hashtags:(sc.ttHashtags || []).slice(0, 12) }, yt:{ title:String(sc.ytTitle || "") },
     audioNote:String(sc.audio || ""), diag:String(sc.diag || ""), type:String(sc.type || ""),
-    meta:{ prods:String(mk.prods || ""), long:mk.dur > 25, theme:mk.theme, purpose:sc.purpose || mk.purpose, product:productName(), date:mk.date }, origin:origin || "claude" };
+    meta:{ prods:String(state.orderMeta ? state.orderMeta.prods || "" : mk.prods || ""), long:state.orderMeta && state.orderMeta.long != null ? !!state.orderMeta.long : (state.orderMeta ? T > 25.5 : mk.dur > 25), theme:mk.theme, purpose:sc.purpose || mk.purpose, product:productName(), date:mk.date }, origin:origin || "claude" };
   const S = starts(p);
   sc.scenes.forEach((x, i) => {
     const c = clips[i], d = cdur(c);
@@ -3772,7 +3772,7 @@ const AXES = [
   ["purpose", "目的との一致", "目的", "今回の目的（宣伝／保存狙い／フォロー狙い）に合っているか"],
   ["reality", "素材の実在性", "実在", "素材に実際にある場面だけで作れているか（秒数が正しいか）"],
   ["tempo", "テンポ", "テンポ", "冒頭3秒で山場を予告し、中盤で1回展開が変わるか"],
-  ["narration", "ナレーション", "ナレ", "短い言い切り・関西弁の等身大・世界観がそろっているか"],
+  ["narration", "ナレーション", "ナレ", "短い言い切り・標準語ベースの等身大・世界観がそろっているか"],
   ["question", "ラストの一言", "ラスト", "覚えて帰れる言い切りで終わっているか（質問で終わらない）"],
   ["hashtags", "ハッシュタグ構成", "タグ", "IGは3〜5個、TikTokは7個、軸（魚種・釣法・地名・広域・ブランド）の組み合わせ"],
   ["rules", "ルール遵守", "ルール", "禁止ワード・冒頭NG・#PR・正式名称・URLなし"]
@@ -3782,10 +3782,10 @@ function rulesText(){
   return [
     "- 冒頭1秒は「変化」か「結論」。冒頭のナレ・テロップに「こんにちは」「今回は」「〇〇です」「よろしくお願いします」を使わない",
     "- 禁止ワード：最強・最高・一切・強烈、およびそれに類する誇張（史上最・究極・完璧など）。具体的な数字・固有名詞・等身大の言葉で語る",
-    "- ナレはAIの女性の声が読み上げる。関西弁まじりの話し言葉で、全シーンに入れる。短く言い切る。1シーンのナレは「秒数×6文字」以内。「バチキソ」（めちゃくちゃ釣れた）はOK",
+    "- ナレはAIの女性の声が読み上げる。標準語ベースのやわらかい話し言葉で、全シーンに入れる（関西弁は1本に1〜2か所まで）。短く言い切る。1シーンのナレは「秒数×6文字」以内。「バチキソ」（めちゃくちゃ釣れた）はOK",
     "- テロップは全角14文字以内。フック（冒頭の大見出し）は全角12文字以内で3案、型を変える（結果先出し／問いかけ／数字）",
     "- ラストは、今回の条件の「ラストの形」に合わせる（ふだんは言い切りの1文。例：これ、覚えといて）。「ラスト｜問いかけ：」の欄に書く",
-    "- 宣伝商品があるときは商品リストの正式名称だけを使う。宣伝のときはIGとTikTokのキャプションの1行目を #PR にする",
+    "- 宣伝商品があるときは商品リストの正式名称だけを使う。「紹介する商品」に書かれた商品は、そこに書かれた名前のまま使う（商品リストに無くてよい）。宣伝のときはIGとTikTokのキャプションの1行目を #PR にする",
     "- 動画でもキャプションでも、プロフィールやAmazonへの誘導はしない（「道具はプロフィールから」は書かない）。URLはどこにも書かない",
     "- AZZURRO（アズーロ）の商品：正式名称に「AZ」が付くものは略さない（例：AZ ミニフィッシュキャッチャー）。通称（ゴミ箱・ハリ外しなど）で呼ばない。IG・TikTokのキャプションの最後とハッシュタグに「#アズーロでええやん」を入れ、公式アンバサダーであることを書く",
     "- IGのハッシュタグは3〜5個（魚種・釣法で2つ、地名1つ、広域1つ、ブランド1つ）。TikTokのハッシュタグはちょうど7個（検索される語を多めに）",
@@ -3873,7 +3873,7 @@ fellows_s16のショート動画（Instagramリール・TikTok・YouTubeショ�
 返すのは最後の「返す形式」の台本だけにしてください。エディター向けのSlackカード・前置き・解説・表・コードブロックは不要です。
 
 # アカウント
-fellows_s16。「平日はサラリーマン、週末は瀬戸内の海人」。関西弁の等身大のリアル。視聴者は35〜64歳の釣り経験者（関西中心）。
+fellows_s16。「平日はサラリーマン、週末は瀬戸内の海人」。作り込まない等身大のリアル。視聴者は35〜64歳の釣り経験者（関西中心）。
 伸びる型は「締め・持ち帰り・下処理」（釣った後の話）。フォローにつながるのは人が見える実釣報告。
 ナレーションはAIの女性の声が読み上げます。
 
@@ -3916,7 +3916,7 @@ ${nImgs ? "・コンタクトシート（動画の素材ごとに1枚）：数�
    ・ストップ 〇秒「溜めの言葉」：本当の山場の直前で1本に1回まで。そのシーンの〇秒で映像を止め、画面を少し暗くして大きな文字（例：ストップ 1.5秒「結果は…」）。ノウハウと締め・下処理では使わない
    ・「でも…」を画面いっぱいに出す区切りは使わない
    ・次の3つは、商品を紹介するシーン用。上の「2〜3個」には数えない
-   　寄って止める 横〇% 縦〇% 〇倍：全体の画から0.5秒でその商品に寄って、止める。横・縦は、素材の画面全体（左上が0%・右下が100%）での商品の真ん中の位置。添付の写真かコンタクトシートを見て決める。倍率は、小さい物3〜4倍、手のひらくらいの物2〜3倍、長い物1.5倍
+   　寄って止める 横〇% 縦〇% 〇倍：全体の画から0.5秒でその商品に寄って、止める。横・縦は、素材の画面全体（左上が0%・右下が100%）での商品の真ん中の位置。添付の写真かコンタクトシートを見て決める。動画の素材では、そのシーンの素材の開始時刻のコマで止まるので、開始時刻はコンタクトシートにある時刻にして、そのコマの中で位置を測る。倍率は、小さい物3〜4倍、手のひらくらいの物2〜3倍、長い物1.5倍
    　商品札「メーカー／商品名／一言」：上に3段の札を出す（このシーンのテロップの代わり）。メーカーが無い物は「商品名／一言」。一言は、その商品で何ができるか（15文字まで）
    　タグ「#アズーロでええやん」：札の下に出す（AZZURROの商品には、書かなくてもアプリが付ける）
 6. 画像は0〜2枚まで（1シーン目には使わない）。図解か状況イラストがあると伝わるシーンだけ、素材の代わりに「画像：描く内容」を書く（文字なしの絵。文字はアプリが載せる）
@@ -4117,6 +4117,11 @@ async function contactSheet(s, k, onP){
   return cv;
 }
 const canvasJpeg = cv => new Promise(res => cv.toBlob(res, "image/jpeg", 0.82));
+/* 無料の注文・コピー用の依頼文にも、Instagramのアルゴリズム（台本への反映）を入れる。有料の切り口つきは claudeText2 が入れる */
+function withAlgo(t){
+  const key = "# 台本の作り方", block = "# Instagramのアルゴリズム（「台本への反映」は必ず守る）\n" + algoText() + "\n\n";
+  return t.includes(key) ? t.replace(key, () => block + key) : t + "\n\n" + block;
+}
 async function buildClaudePackage(photoMax){
   const files = [], vids = videoSources(), imgs = state.sources.filter(isImg);
   const total = vids.length + imgs.length; let done = 0;
@@ -4133,11 +4138,12 @@ async function buildClaudePackage(photoMax){
       files.push(new File([b], "claude_" + (files.length + 1) + "_素材" + k + "_写真.jpg", { type:"image/jpeg" }));
     }
   } finally { freeGrabbers(); }
-  const text = claudeText(files.length);
+  const text = withAlgo(claudeText(files.length));
   log("Claudeパッケージ: 画像" + files.length + "枚 / 依頼文" + text.length + "文字");
   return { text, files, urls:files.map(f => URL.createObjectURL(f)) };
 }
 /* ---------- 無料で頼む：依頼文と画像を台帳に置く → Claudeの定期タスクが台本を書く → 「届いた台本」に出る（APIは使わない）---------- */
+const orderMetas = () => { try { return JSON.parse(localStorage.getItem("frs_order_meta") || "{}") || {}; } catch (_) { return {}; } };
 const myOrders = () => { try { return JSON.parse(localStorage.getItem("frs_orders_mine") || "[]"); } catch (_) { return []; } };
 let ordersAt = 0, ordersTimer = null;
 $("#btnOrder").onclick = async () => {
@@ -4152,8 +4158,9 @@ $("#btnOrder").onclick = async () => {
   });
   if (!r || !r.id) return;
   try { localStorage.setItem("frs_orders_mine", JSON.stringify(myOrders().concat([r.id]).slice(-30))); } catch (_) {}
+  try { const m = orderMetas(); m[r.id] = { prods:String((state.make && state.make.prods) || ""), long:(state.make && state.make.dur) > 25 }; const ks = Object.keys(m).sort().slice(-30), o2 = {}; ks.forEach(k => o2[k] = m[k]); localStorage.setItem("frs_order_meta", JSON.stringify(o2)); } catch (_) {}
   log("台本の注文: " + r.id + " / 画像" + r.images + "枚");
-  toast("頼みました。朝7時台か夜19時台に「届いた台本」に出ます", 5000);
+  toast("頼みました。日・月・木の夜19時台に「届いた台本」に出ます。急ぐときはClaudeに「台本見て」", 6000);
   await loadOrders(true); $("#ordersCard").scrollIntoView({ behavior:"smooth", block:"start" });
 };
 async function loadOrders(silent){
@@ -4193,7 +4200,9 @@ async function useOrder(o){
   if (state.project && !confirm("今の編集中の動画を、この台本で作り直しますか？")) return;
   if (o.theme && !state.make.theme) { state.make.theme = o.theme; saveMake(); renderMakeForm(); }
   $("#clReply").value = r.text; state.pendingAngle = null;
-  await $("#btnClApply").onclick();
+  const lm = orderMetas()[o.id];   // GASが返す注文の条件を優先。古いGASなら、この端末で頼んだ時の控え。どちらも無ければ商品の点検はしない
+  state.orderMeta = o.prods != null ? { prods:String(o.prods), long:!!o.long } : (lm || { prods:"", long:null });
+  try { await $("#btnClApply").onclick(); } finally { state.orderMeta = null; }
 }
 $("#btnOrderReload").onclick = () => loadOrders(false);
 /* ---------- 作り置き：撮る前に見る指示書（Claudeが毎週月曜に台帳へ書く）---------- */
@@ -4294,7 +4303,7 @@ fellows_s16のショート動画（Instagramリール・TikTok・YouTubeショ�
 台本は書かないでください。返すのは最後の「返す形式」の4行だけです。前置き・解説・表・コードブロックは不要です。
 
 # アカウント
-fellows_s16。「平日はサラリーマン、週末は瀬戸内の海人」。関西弁の等身大のリアル。視聴者は35〜64歳の釣り経験者（関西中心）。
+fellows_s16。「平日はサラリーマン、週末は瀬戸内の海人」。作り込まない等身大のリアル。視聴者は35〜64歳の釣り経験者（関西中心）。
 伸びる型は「締め・持ち帰り・下処理」（釣った後の話）。フォローにつながるのは人が見える実釣報告。
 
 # 週次方針（Museが毎週更新）${policyDate() ? "　" + policyDate() + "更新" : ""}
