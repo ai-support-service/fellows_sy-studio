@@ -618,7 +618,7 @@ nav#tabs button.on .n{color:var(--mg);opacity:1}
         / スタイル・テロップ描画 / 効果音 / 候補生成 / ランキング / 編集・プレビュー
         / 書き出し / 画面制御
    ===================================================================== */
-const BUILD = "2026-12-30b";
+const BUILD = "2026-12-30c";
 const FF_BASE   = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
 const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm"; // classWorkerURL指定時はモジュールWorker→ESM版が必須
 const GEM_URL = "https://generativelanguage.googleapis.com/v1beta";
@@ -4148,10 +4148,12 @@ const myOrders = () => { try { return JSON.parse(localStorage.getItem("frs_order
 let ordersAt = 0, ordersTimer = null;
 $("#btnOrder").onclick = async () => {
   if (!gasReady()) { toast("設定でGASのURLとトークンを入れてください"); return; }
+  let sent = 0;
   const r = await runJob("台本を無料で頼む", async () => {
     const pk = await buildClaudePackage(1024);
     Busy.set(0.5, "依頼文と画像（" + pk.files.length + "枚）を送っています");
     const images = []; for (const f of pk.files) images.push({ name:f.name, data:await blobToB64(f) });
+    sent = images.length;
     pk.urls.forEach(u => URL.revokeObjectURL(u));
     try { return await gas("orderScript", { theme:(state.make && state.make.theme) || "", text:pk.text, images, sigs:state.sources.map(s => s.sig) }, { timeout:150000 }); }
     catch (e) { throw clGasErr(e); }
@@ -4160,7 +4162,8 @@ $("#btnOrder").onclick = async () => {
   try { localStorage.setItem("frs_orders_mine", JSON.stringify(myOrders().concat([r.id]).slice(-30))); } catch (_) {}
   try { const m = orderMetas(); m[r.id] = { prods:String((state.make && state.make.prods) || ""), long:(state.make && state.make.dur) > 25 }; const ks = Object.keys(m).sort().slice(-30), o2 = {}; ks.forEach(k => o2[k] = m[k]); localStorage.setItem("frs_order_meta", JSON.stringify(o2)); } catch (_) {}
   log("台本の注文: " + r.id + " / 画像" + r.images + "枚");
-  toast("頼みました。日・月・木の夜19時台に「届いた台本」に出ます。急ぐときはClaudeに「台本見て」", 6000);
+  if (r.images < sent) { log("注文の画像：" + sent + "枚のうち" + r.images + "枚だけ届きました"); toast("頼みました。ただし画像は" + r.images + "枚までしか届いていません（" + sent + "枚中）。届かなかった素材は、位置を自分で決めることになります", 9000); }
+  else toast("頼みました。日・月・木の夜19時台に「届いた台本」に出ます。急ぐときはClaudeに「台本見て」", 6000);
   await loadOrders(true); $("#ordersCard").scrollIntoView({ behavior:"smooth", block:"start" });
 };
 async function loadOrders(silent){
